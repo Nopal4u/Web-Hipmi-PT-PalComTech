@@ -66,7 +66,7 @@ Route::post('/admin/logout', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'auth.session'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Overview::class)->name('overview');
     Route::get('/informasi', Info::class)->name('info');
     Route::get('/program-kerja', AdminPrograms::class)->name('programs');

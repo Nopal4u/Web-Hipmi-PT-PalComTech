@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -107,6 +108,10 @@ class Accounts extends Component
             'password'             => $temporary,
             'must_change_password' => true,
         ]);
+
+        if (config('session.driver') === 'database') {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
 
         AuditLog::record('UPDATE', 'AKUN', 'mereset kata sandi akun: '.$user->username);
 

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -46,6 +47,8 @@ class ChangePassword extends Component
             'password'             => $this->password,
             'must_change_password' => false,
         ]);
+
+        Auth::logoutOtherDevices($this->password);
 
         AuditLog::record('UPDATE', 'AKUN', 'mengganti kata sandi sendiri');
 
