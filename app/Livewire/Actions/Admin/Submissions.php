@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
@@ -14,6 +15,8 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.admin')]
 class Submissions extends Component
 {
+    use AuthorizesModule;
+
     use WithFileUploads;
 
     public string $search = '';
@@ -35,6 +38,8 @@ class Submissions extends Component
 
     public function approve(int $id): void
     {
+        $this->authorizeModule('submissions');
+
         $submission = BusinessSubmission::findOrFail($id);
 
         if ($submission->status === 'disetujui' && $submission->business_id) {
@@ -51,6 +56,8 @@ class Submissions extends Component
 
     public function reject(int $id): void
     {
+        $this->authorizeModule('submissions');
+
         $submission = BusinessSubmission::findOrFail($id);
 
         if ($submission->business_id) {
@@ -69,6 +76,8 @@ class Submissions extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('submissions');
+
         $submission = BusinessSubmission::findOrFail($id);
         $submission->delete();
 
@@ -82,6 +91,8 @@ class Submissions extends Component
 
     public function review(int $id): void
     {
+        $this->authorizeModule('submissions');
+
         $submission = BusinessSubmission::findOrFail($id);
 
         $this->reviewingId = $submission->id;
@@ -111,6 +122,8 @@ class Submissions extends Component
 
     public function saveReview(bool $publish = false): void
     {
+        $this->authorizeModule('submissions');
+
         $this->validate([
             'reviewDescription' => ['required', 'string', 'max:400'],
             'reviewPhotos'      => ['array', 'max:5'],
@@ -202,6 +215,8 @@ class Submissions extends Component
 
     public function export()
     {
+        $this->authorizeModule('submissions');
+
         $submissions = BusinessSubmission::latest()->get();
 
         return response()->streamDownload(function () use ($submissions) {

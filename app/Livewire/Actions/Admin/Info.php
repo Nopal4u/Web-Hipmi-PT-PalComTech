@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Information;
 use App\Support\Media;
@@ -13,6 +14,8 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.admin')]
 class Info extends Component
 {
+    use AuthorizesModule;
+
     use WithFileUploads;
 
     public ?int $editingId = null;
@@ -65,6 +68,8 @@ class Info extends Component
 
     public function save(): void
     {
+        $this->authorizeModule('info');
+
         $data = $this->validate();
 
         if ($this->bannerFile) {
@@ -90,6 +95,8 @@ class Info extends Component
 
     public function edit(int $id): void
     {
+        $this->authorizeModule('info');
+
         $info = Information::findOrFail($id);
 
         $this->editingId = $info->id;
@@ -115,6 +122,8 @@ class Info extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('info');
+
         $info = Information::findOrFail($id);
         $info->delete();
         AuditLog::record('DELETE', 'PENGUMUMAN', 'menghapus informasi: '.$info->title);
@@ -127,6 +136,8 @@ class Info extends Component
 
     public function togglePinned(int $id): void
     {
+        $this->authorizeModule('info');
+
         $info = Information::findOrFail($id);
         $info->update(['is_pinned' => ! $info->is_pinned]);
 
@@ -136,6 +147,8 @@ class Info extends Component
 
     public function toggleHidden(int $id): void
     {
+        $this->authorizeModule('info');
+
         $info = Information::findOrFail($id);
         $info->update(['is_hidden' => ! $info->is_hidden]);
 
@@ -145,6 +158,8 @@ class Info extends Component
 
     public function toggleStatus(int $id): void
     {
+        $this->authorizeModule('info');
+
         $info = Information::findOrFail($id);
         $info->status = $info->status === 'tutup' ? 'buka' : 'tutup';
         $info->save();
@@ -155,6 +170,8 @@ class Info extends Component
 
     public function export()
     {
+        $this->authorizeModule('info');
+
         $items = Information::latest()->get()->map(fn (Information $info) => [
             'title'        => $info->title,
             'category'     => $info->category,
@@ -182,6 +199,8 @@ class Info extends Component
 
     public function import(): void
     {
+        $this->authorizeModule('info');
+
         if (! $this->importFile) {
             return;
         }

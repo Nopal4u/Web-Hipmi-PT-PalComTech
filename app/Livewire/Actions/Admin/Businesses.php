@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
@@ -13,6 +14,8 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.admin')]
 class Businesses extends Component
 {
+    use AuthorizesModule;
+
     use WithFileUploads;
 
     public ?int $editingId = null;
@@ -60,6 +63,8 @@ class Businesses extends Component
 
     public function save(): void
     {
+        $this->authorizeModule('businesses');
+
         $data = $this->validate();
         $uploads = $this->photos;
         unset($data['photos'], $data['logo']);
@@ -95,6 +100,8 @@ class Businesses extends Component
 
     public function edit(int $id): void
     {
+        $this->authorizeModule('businesses');
+
         $business = Business::findOrFail($id);
 
         $this->panelOpen = true;
@@ -114,6 +121,8 @@ class Businesses extends Component
 
     public function toggleActive(int $id): void
     {
+        $this->authorizeModule('businesses');
+
         $business = Business::findOrFail($id);
         $business->update(['is_active' => ! $business->is_active]);
         AuditLog::record('UPDATE', 'UMKM', ($business->is_active ? 'mengaktifkan' : 'menonaktifkan').' usaha: '.$business->name);
@@ -122,6 +131,8 @@ class Businesses extends Component
 
     public function removePhoto(int $photoId): void
     {
+        $this->authorizeModule('businesses');
+
         $photo = BusinessPhoto::findOrFail($photoId);
         $photo->delete();
         AuditLog::record('DELETE', 'UMKM', 'menghapus foto usaha #'.$photo->business_id);
@@ -130,6 +141,8 @@ class Businesses extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('businesses');
+
         $business = Business::findOrFail($id);
         $business->delete();
         AuditLog::record('DELETE', 'UMKM', 'menghapus usaha: '.$business->name);

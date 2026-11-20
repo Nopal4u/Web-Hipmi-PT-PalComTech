@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -9,6 +10,8 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Audit extends Component
 {
+    use AuthorizesModule;
+
     public string $search = '';
     public string $actionFilter = 'semua';
     public string $moduleFilter = 'semua';
@@ -20,6 +23,8 @@ class Audit extends Component
 
     public function export()
     {
+        $this->authorizeModule('audit');
+
         abort_unless(auth()->user()?->isSuperAdmin(), 403);
 
         $logs = $this->filteredQuery()->latest()->limit(5000)->get();

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
@@ -10,6 +11,8 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class ChangePassword extends Component
 {
+    use AuthorizesModule;
+
     public string $current_password = '';
     public string $password = '';
     public string $password_confirmation = '';
@@ -21,6 +24,8 @@ class ChangePassword extends Component
 
     public function save(): void
     {
+        $this->authorizeModule('password');
+
         $this->validate([
             'current_password' => ['required', 'string'],
             'password'         => ['required', 'string', 'min:8', 'max:120', 'confirmed'],

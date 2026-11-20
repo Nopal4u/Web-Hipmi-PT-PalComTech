@@ -5,6 +5,7 @@ use App\Models\User;
 test('akun yang belum ganti password hanya bisa membuka halaman ganti sandi', function () {
     $user = User::factory()->create([
         'role' => 'super_admin',
+        'is_active' => true,
         'must_change_password' => true,
     ]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
@@ -23,6 +24,8 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.admin')]
 class Settings extends Component
 {
+    use AuthorizesModule;
+
     use WithFileUploads;
 
     public $backupFile = null;
@@ -43,6 +46,8 @@ class Settings extends Component
 
     public function export()
     {
+        $this->authorizeModule('settings');
+
         $payload = [
             'versi'         => 1,
             'dibuat'        => now()->toIso8601String(),
@@ -73,6 +78,8 @@ class Settings extends Component
 
     public function import(): void
     {
+        $this->authorizeModule('settings');
+
         if (! $this->backupFile) {
             return;
         }

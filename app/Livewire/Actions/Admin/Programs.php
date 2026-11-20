@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Division;
 use App\Models\Program;
@@ -11,6 +12,8 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Programs extends Component
 {
+    use AuthorizesModule;
+
     public ?int $editingId = null;
 
     public ?int $division_id = null;
@@ -45,6 +48,8 @@ class Programs extends Component
 
     public function save(): void
     {
+        $this->authorizeModule('programs');
+
         $data = $this->validate();
 
         if ($this->editingId) {
@@ -63,6 +68,8 @@ class Programs extends Component
 
     public function edit(int $id): void
     {
+        $this->authorizeModule('programs');
+
         $program = Program::findOrFail($id);
 
         $this->panelOpen = true;
@@ -78,6 +85,8 @@ class Programs extends Component
 
     public function cycleStatus(int $id): void
     {
+        $this->authorizeModule('programs');
+
         $program = Program::findOrFail($id);
         $order = array_keys(Program::STATUSES);
         $index = array_search($program->status, $order, true);
@@ -90,6 +99,8 @@ class Programs extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('programs');
+
         $program = Program::findOrFail($id);
         $program->delete();
         AuditLog::record('DELETE', 'PROKER', 'menghapus program kerja: '.$program->title);
@@ -102,6 +113,8 @@ class Programs extends Component
 
     public function duplicate(int $id): void
     {
+        $this->authorizeModule('programs');
+
         $program = Program::findOrFail($id);
 
         $copy = $program->replicate();

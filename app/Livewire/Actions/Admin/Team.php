@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Division;
 use App\Models\Member;
@@ -16,6 +17,8 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.admin')]
 class Team extends Component
 {
+    use AuthorizesModule;
+
     use WithFileUploads;
 
     /**
@@ -108,6 +111,8 @@ class Team extends Component
 
     public function updated(string $name, $value): void
     {
+        $this->authorizeModule('team');
+
         if ($name === 'importFile') {
             $this->import();
 
@@ -215,6 +220,8 @@ class Team extends Component
 
     public function removePhoto(int $id): void
     {
+        $this->authorizeModule('team');
+
         $member = Member::find($id);
 
         if (! $member) {
@@ -235,6 +242,8 @@ class Team extends Component
     #[Renderless]
     public function addModule(int $id, string $module): void
     {
+        $this->authorizeModule('team');
+
         if (! isset(Member::MODULES[$module]) || ! isset($this->people[$id])) {
             return;
         }
@@ -258,6 +267,8 @@ class Team extends Component
 
     public function removeModule(int $id, string $module): void
     {
+        $this->authorizeModule('team');
+
         if (! isset(Member::MODULES[$module]) || ! isset($this->people[$id])) {
             return;
         }
@@ -290,6 +301,8 @@ class Team extends Component
 
     public function addMember(int $divisionId): void
     {
+        $this->authorizeModule('team');
+
         $division = Division::findOrFail($divisionId);
 
         $sort = (int) Member::where('division_id', $divisionId)->max('sort_order');
@@ -310,6 +323,8 @@ class Team extends Component
 
     public function addDosen(): void
     {
+        $this->authorizeModule('team');
+
         if (Member::where('group', 'dosen')->exists()) {
             return;
         }
@@ -329,6 +344,8 @@ class Team extends Component
 
     public function removeMember(int $id): void
     {
+        $this->authorizeModule('team');
+
         $member = Member::find($id);
 
         if (! $member || $member->group !== 'division') {
@@ -345,6 +362,8 @@ class Team extends Component
 
     public function export()
     {
+        $this->authorizeModule('team');
+
         $payload = [
             'versi'   => 1,
             'dibuat'  => now()->toIso8601String(),
@@ -383,6 +402,8 @@ class Team extends Component
 
     public function import(): void
     {
+        $this->authorizeModule('team');
+
         if (! $this->importFile) {
             return;
         }

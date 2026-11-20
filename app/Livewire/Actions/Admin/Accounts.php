@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -12,6 +13,8 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Accounts extends Component
 {
+    use AuthorizesModule;
+
     public string $name = '';
     public string $username = '';
     public string $email = '';
@@ -43,6 +46,8 @@ class Accounts extends Component
 
     public function save(): void
     {
+        $this->authorizeModule('accounts');
+
         $this->name = trim($this->name);
         $this->username = Str::lower(trim($this->username));
         $this->email = trim($this->email);
@@ -72,6 +77,8 @@ class Accounts extends Component
 
     public function toggleActive(int $id): void
     {
+        $this->authorizeModule('accounts');
+
         $user = User::findOrFail($id);
 
         if ($user->is_active && (
@@ -90,6 +97,8 @@ class Accounts extends Component
 
     public function resetPassword(int $id): void
     {
+        $this->authorizeModule('accounts');
+
         $user = User::findOrFail($id);
 
         $temporary = Str::random(10);
@@ -113,6 +122,8 @@ class Accounts extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('accounts');
+
         $user = User::findOrFail($id);
 
         if ($user->id === auth()->id()

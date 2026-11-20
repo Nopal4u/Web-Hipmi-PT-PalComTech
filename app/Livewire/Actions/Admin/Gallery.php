@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
@@ -13,6 +14,8 @@ use Livewire\WithFileUploads;
 #[Layout('layouts.admin')]
 class Gallery extends Component
 {
+    use AuthorizesModule;
+
     use WithFileUploads;
 
     public ?int $editingId = null;
@@ -52,6 +55,8 @@ class Gallery extends Component
 
     public function save(): void
     {
+        $this->authorizeModule('gallery');
+
         $data = $this->validate();
         $uploads = $this->photos;
         unset($data['photos']);
@@ -80,6 +85,8 @@ class Gallery extends Component
 
     public function edit(int $id): void
     {
+        $this->authorizeModule('gallery');
+
         $album = GalleryAlbum::findOrFail($id);
 
         $this->panelOpen = true;
@@ -96,6 +103,8 @@ class Gallery extends Component
 
     public function removePhoto(int $photoId): void
     {
+        $this->authorizeModule('gallery');
+
         $photo = GalleryPhoto::findOrFail($photoId);
         $photo->delete();
         AuditLog::record('DELETE', 'GALERI', 'menghapus foto dari album #'.$photo->gallery_album_id);
@@ -104,6 +113,8 @@ class Gallery extends Component
 
     public function movePhoto(int $photoId, string $direction): void
     {
+        $this->authorizeModule('gallery');
+
         $photo = GalleryPhoto::findOrFail($photoId);
 
         $photos = GalleryPhoto::where('gallery_album_id', $photo->gallery_album_id)
@@ -137,6 +148,8 @@ class Gallery extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('gallery');
+
         $album = GalleryAlbum::findOrFail($id);
         $album->delete();
         AuditLog::record('DELETE', 'GALERI', 'menghapus album: '.$album->title);

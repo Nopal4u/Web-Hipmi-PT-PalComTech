@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Registration;
 use Livewire\Attributes\Layout;
@@ -10,6 +11,8 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Registrations extends Component
 {
+    use AuthorizesModule;
+
     public string $search = '';
     public string $statusFilter = 'semua';
 
@@ -20,6 +23,8 @@ class Registrations extends Component
 
     public function updateStatus(int $id, string $status): void
     {
+        $this->authorizeModule('registrations');
+
         abort_unless(array_key_exists($status, Registration::STATUSES), 422);
 
         $registration = Registration::findOrFail($id);
@@ -31,6 +36,8 @@ class Registrations extends Component
 
     public function delete(int $id): void
     {
+        $this->authorizeModule('registrations');
+
         $registration = Registration::findOrFail($id);
         $registration->delete();
         AuditLog::record('DELETE', 'PENDAFTARAN', 'menghapus pendaftar: '.$registration->name);
@@ -42,6 +49,8 @@ class Registrations extends Component
      */
     public function markContacted(int $id): void
     {
+        $this->authorizeModule('registrations');
+
         $registration = Registration::find($id);
 
         if (! $registration || $registration->status !== 'baru') {
@@ -55,6 +64,8 @@ class Registrations extends Component
 
     public function export()
     {
+        $this->authorizeModule('registrations');
+
         $registrations = Registration::latest()->get();
 
         return response()->streamDownload(function () use ($registrations) {
