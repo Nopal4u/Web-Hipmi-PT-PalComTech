@@ -52,8 +52,8 @@ class Info extends Component
             'summary'      => ['nullable', 'string', 'max:150'],
             'description'  => ['nullable', 'string', 'max:5000'],
             'action_label' => ['nullable', 'string', 'max:40'],
-            'action_url'   => ['nullable', 'string', 'max:500'],
-            'banner'       => ['nullable', 'string', 'max:500'],
+            'action_url'   => ['nullable', 'string', 'max:255'],
+            'banner'       => ['nullable', 'string', 'max:255'],
             'bannerFile'   => ['nullable', 'image', 'max:4096'],
             'is_pinned'    => ['boolean'],
         ];

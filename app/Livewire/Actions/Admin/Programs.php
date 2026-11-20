@@ -40,7 +40,7 @@ class Programs extends Component
             'division_id' => ['required', 'exists:divisions,id'],
             'title'       => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:600'],
-            'schedule'    => ['nullable', 'string', 'max:60'],
+            'schedule'    => ['nullable', 'string', 'max:40'],
             'audience'    => ['nullable', 'string', 'max:100'],
             'status'      => ['required', 'in:'.implode(',', array_keys(Program::STATUSES))],
         ];
