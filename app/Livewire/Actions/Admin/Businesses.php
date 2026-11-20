@@ -9,6 +9,7 @@ use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
 use App\Support\Media;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -136,7 +137,9 @@ class Businesses extends Component
         $this->authorizeModule('businesses');
 
         $photo = BusinessPhoto::findOrFail($photoId);
+        $path = $photo->path;
         $photo->delete();
+        Storage::disk('public')->delete($path);
         AuditLog::record('DELETE', 'UMKM', 'menghapus foto usaha #'.$photo->business_id);
         session()->flash('status', 'Foto dihapus.');
     }
@@ -145,8 +148,13 @@ class Businesses extends Component
     {
         $this->authorizeModule('businesses');
 
-        DB::transaction(function () use ($id) {
+        $paths = DB::transaction(function () use ($id) {
             $business = Business::findOrFail($id);
+
+            $paths = array_filter(array_merge(
+                [$business->logo],
+                $business->photos->pluck('path')->all()
+            ));
 
             BusinessSubmission::where('business_id', $id)
                 ->update(['status' => 'menunggu', 'business_id' => null]);
@@ -154,7 +162,13 @@ class Businesses extends Component
             $business->delete();
 
             AuditLog::record('DELETE', 'UMKM', 'menghapus usaha: '.$business->name);
+
+            return $paths;
         });
+
+        foreach ($paths as $path) {
+            Storage::disk('public')->delete($path);
+        }
 
         session()->flash('status', 'Usaha dihapus.');
 

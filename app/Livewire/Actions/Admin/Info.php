@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Information;
 use App\Support\Media;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -80,7 +81,15 @@ class Info extends Component
 
         if ($this->editingId) {
             $info = Information::findOrFail($this->editingId);
+            $oldBanner = $info->banner;
             $info->update($data);
+
+            if ($oldBanner
+                && $oldBanner !== ($data['banner'] ?? null)
+                && ! str_starts_with($oldBanner, 'http')) {
+                Storage::disk('public')->delete($oldBanner);
+            }
+
             AuditLog::record('UPDATE', 'PENGUMUMAN', 'memperbarui informasi: '.$info->title);
             session()->flash('status', 'Informasi berhasil diperbarui.');
         } else {
@@ -125,7 +134,13 @@ class Info extends Component
         $this->authorizeModule('info');
 
         $info = Information::findOrFail($id);
+        $banner = $info->banner;
         $info->delete();
+
+        if ($banner && ! str_starts_with($banner, 'http')) {
+            Storage::disk('public')->delete($banner);
+        }
+
         AuditLog::record('DELETE', 'PENGUMUMAN', 'menghapus informasi: '.$info->title);
         session()->flash('status', 'Informasi dihapus.');
 

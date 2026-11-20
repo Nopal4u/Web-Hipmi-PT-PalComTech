@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
 use App\Support\Media;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -106,7 +107,9 @@ class Gallery extends Component
         $this->authorizeModule('gallery');
 
         $photo = GalleryPhoto::findOrFail($photoId);
+        $path = $photo->path;
         $photo->delete();
+        Storage::disk('public')->delete($path);
         AuditLog::record('DELETE', 'GALERI', 'menghapus foto dari album #'.$photo->gallery_album_id);
         session()->flash('status', 'Foto dihapus.');
     }
@@ -151,7 +154,13 @@ class Gallery extends Component
         $this->authorizeModule('gallery');
 
         $album = GalleryAlbum::findOrFail($id);
+        $paths = $album->photos->pluck('path')->all();
         $album->delete();
+
+        foreach ($paths as $path) {
+            Storage::disk('public')->delete($path);
+        }
+
         AuditLog::record('DELETE', 'GALERI', 'menghapus album: '.$album->title);
         session()->flash('status', 'Album dihapus.');
 
