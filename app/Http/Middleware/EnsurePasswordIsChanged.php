@@ -14,12 +14,28 @@ class EnsurePasswordIsChanged
      */
     private const ALLOWED = ['admin.password', 'admin.logout'];
 
+    private const PASSWORD_COMPONENT = 'admin.change-password';
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::user();
 
         if ($user && $user->must_change_password) {
             $routeName = $request->route()?->getName();
+            $components = collect($request->input('components', []));
+
+            // Livewire mengirim aksi form lewat /livewire/update. Izinkan hanya
+            // snapshot komponen ganti sandi agar save() bisa dijalankan.
+            if (str($routeName)->endsWith('livewire.update')
+                && $components->isNotEmpty()
+                && $components->every(
+                    fn ($component) => data_get(
+                        json_decode($component['snapshot'] ?? '', true),
+                        'memo.name'
+                    ) === self::PASSWORD_COMPONENT
+                )) {
+                return $next($request);
+            }
 
             if (! in_array($routeName, self::ALLOWED, true)) {
                 return redirect()->route('admin.password');
