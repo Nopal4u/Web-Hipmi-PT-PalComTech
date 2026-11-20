@@ -277,7 +277,8 @@ class Info extends Component
             }
         });
 
-        $this->reset('importFile', 'editingId');
+        $this->resetForm();
+        $this->reset('importFile');
         $this->touch();
 
         AuditLog::record('IMPORT', 'PENGUMUMAN', 'memulihkan informasi dari cadangan JSON');
