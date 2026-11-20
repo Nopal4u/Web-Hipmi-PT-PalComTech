@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -161,40 +162,42 @@ class Submissions extends Component
      */
     protected function publishSubmission(BusinessSubmission $submission): void
     {
-        $meta = Business::CATEGORIES[$submission->category] ?? null;
+        DB::transaction(function () use ($submission) {
+            $meta = Business::CATEGORIES[$submission->category] ?? null;
 
-        $data = [
-            'name'        => $submission->brand,
-            'category'    => $submission->category,
-            'color'       => $meta['color'] ?? '#2563EB',
-            'founder'     => trim($submission->founder.' · '.$submission->study_program, ' ·'),
-            'description' => $submission->description,
-            'instagram'   => $submission->instagram,
-            'whatsapp'    => preg_replace('/\D/', '', (string) $submission->whatsapp),
-            'is_active'   => true,
-        ];
+            $data = [
+                'name'        => $submission->brand,
+                'category'    => $submission->category,
+                'color'       => $meta['color'] ?? '#2563EB',
+                'founder'     => trim($submission->founder.' · '.$submission->study_program, ' ·'),
+                'description' => $submission->description,
+                'instagram'   => $submission->instagram,
+                'whatsapp'    => preg_replace('/\D/', '', (string) $submission->whatsapp),
+                'is_active'   => true,
+            ];
 
-        $business = $submission->business_id
-            ? Business::find($submission->business_id)
-            : null;
+            $business = $submission->business_id
+                ? Business::find($submission->business_id)
+                : null;
 
-        if ($business) {
-            $business->update($data);
-            BusinessPhoto::where('business_id', $business->id)->delete();
-        } else {
-            $data['sort_order'] = (int) Business::max('sort_order') + 1;
-            $business = Business::create($data);
-        }
+            if ($business) {
+                $business->update($data);
+                BusinessPhoto::where('business_id', $business->id)->delete();
+            } else {
+                $data['sort_order'] = (int) Business::max('sort_order') + 1;
+                $business = Business::create($data);
+            }
 
-        foreach (array_values($submission->photos ?? []) as $index => $path) {
-            BusinessPhoto::create([
-                'business_id' => $business->id,
-                'path'        => $path,
-                'sort_order'  => $index + 1,
-            ]);
-        }
+            foreach (array_values($submission->photos ?? []) as $index => $path) {
+                BusinessPhoto::create([
+                    'business_id' => $business->id,
+                    'path'        => $path,
+                    'sort_order'  => $index + 1,
+                ]);
+            }
 
-        $submission->update(['status' => 'disetujui', 'business_id' => $business->id]);
+            $submission->update(['status' => 'disetujui', 'business_id' => $business->id]);
+        });
     }
 
     public function export()
