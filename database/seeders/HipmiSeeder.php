@@ -241,7 +241,7 @@ class HipmiSeeder extends Seeder
             'summary' => 'Bergabunglah menjadi bagian dari ekosistem wirausaha muda ITB PalComTech.',
             'description' => "Persyaratan:\n1. Mahasiswa aktif ITB PalComTech\n2. Memiliki minat tinggi dalam wirausaha\n3. Bersedia mengikuti wawancara santai dan Business Bootcamp\n\nDaftar lewat tombol di bawah sebelum batas waktu pendaftaran.",
             'action_label' => 'Daftar Sekarang',
-            'action_url' => 'https://forms.gle/contohFormOprec',
+            'action_url' => '',
             'is_pinned' => true,
         ]);
 
@@ -300,8 +300,8 @@ class HipmiSeeder extends Seeder
         $settings = [
             'site_name' => 'HIPMI PT PalComTech',
             'site_tagline' => 'Hub Wirausaha Muda ITB PalComTech',
-            'whatsapp' => '62000000000',
-            'email' => 'hipmipt.itbpalcomtech.plg@gmail.com',
+            'whatsapp' => env('SITE_WHATSAPP', ''),
+            'email' => env('SITE_EMAIL', ''),
             'instagram' => 'hipmipt.itbpct',
             'secretariat' => 'Sekretariat HIPMI PT · ITB PalComTech',
             'ticker' => json_encode([
