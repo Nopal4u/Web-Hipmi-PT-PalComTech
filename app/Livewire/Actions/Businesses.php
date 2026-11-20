@@ -76,6 +76,10 @@ class Businesses extends Component
 
     public function submitBusiness(): void
     {
+        if ($this->submitted) {
+            return;
+        }
+
         $data = $this->validate([
             'founder'       => ['required', 'string', 'max:120'],
             'study_program' => ['required', 'string', 'max:60'],

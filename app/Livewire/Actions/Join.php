@@ -20,6 +20,10 @@ class Join extends Component
 
     public function submitRegistration(): void
     {
+        if ($this->submitted) {
+            return;
+        }
+
         $data = $this->validate([
             'name'          => ['required', 'string', 'max:120'],
             'study_program' => ['nullable', 'string', 'max:120'],
