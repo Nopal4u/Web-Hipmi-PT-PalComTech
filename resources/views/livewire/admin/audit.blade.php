@@ -31,7 +31,7 @@
       <span wire:loading wire:target="export">Menyiapkan…</span>
     </button>
   @endif
-  <span class="mono" style="font-size:12px;color:var(--mut)">{{ $logs->count() }} catatan</span>
+  <span class="mono" style="font-size:12px;color:var(--mut)">{{ $logs->total() }} catatan</span>
 </div>
 
 <div class="adm-wrap">
@@ -66,5 +66,7 @@
       @endforelse
     </tbody>
   </table>
+
+  {{ $logs->links() }}
 </div>
 </div>

@@ -72,8 +72,7 @@ class Audit extends Component
     {
         $logs = $this->filteredQuery()
             ->latest()
-            ->limit(300)
-            ->get();
+            ->paginate(50);
 
         return view('livewire.admin.audit', [
             'logs'     => $logs,

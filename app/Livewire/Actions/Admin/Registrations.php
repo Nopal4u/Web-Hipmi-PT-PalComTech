@@ -66,6 +66,8 @@ class Registrations extends Component
     {
         $this->authorizeModule('registrations');
 
+        AuditLog::record('EXPORT', 'PENDAFTARAN', 'mengunduh data pendaftar sebagai CSV');
+
         $registrations = Registration::latest()->get();
 
         return response()->streamDownload(function () use ($registrations) {

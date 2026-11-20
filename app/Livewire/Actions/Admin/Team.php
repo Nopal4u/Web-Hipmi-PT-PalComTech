@@ -263,6 +263,8 @@ class Team extends Component
         }
 
         $this->touch();
+
+        AuditLog::record('UPDATE', 'PENGURUS', 'menambah modul '.$module.' untuk pengurus #'.$id);
     }
 
     public function removeModule(int $id, string $module): void

@@ -217,6 +217,8 @@ class Submissions extends Component
     {
         $this->authorizeModule('submissions');
 
+        AuditLog::record('EXPORT', 'PENGAJUAN', 'mengunduh data pengajuan sebagai CSV');
+
         $submissions = BusinessSubmission::latest()->get();
 
         return response()->streamDownload(function () use ($submissions) {
