@@ -6,6 +6,8 @@ use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessSubmission;
 use App\Support\Media;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -80,6 +82,16 @@ class Businesses extends Component
             return;
         }
 
+        $key = 'business-submit:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            $seconds = RateLimiter::availableIn($key);
+
+            throw ValidationException::withMessages([
+                'brand' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
         $data = $this->validate([
             'founder'       => ['required', 'string', 'max:120'],
             'study_program' => ['required', 'string', 'max:60'],
@@ -121,6 +133,8 @@ class Businesses extends Component
         ]);
 
         AuditLog::record('CREATE', 'PENGAJUAN', 'pengajuan usaha baru: '.$submission->brand);
+
+        RateLimiter::hit($key, 300);
 
         $this->submitted = true;
     }

@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Models\Registration;
 use App\Models\Setting;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -22,6 +24,16 @@ class Join extends Component
     {
         if ($this->submitted) {
             return;
+        }
+
+        $key = 'join-form:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            $seconds = RateLimiter::availableIn($key);
+
+            throw ValidationException::withMessages([
+                'name' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
+            ]);
         }
 
         $data = $this->validate([
@@ -46,6 +58,8 @@ class Join extends Component
             'motivation'    => $data['motivation'] ?? '',
             'status'        => 'baru',
         ]);
+
+        RateLimiter::hit($key, 300);
 
         $official = preg_replace('/\D/', '', (string) Setting::get('whatsapp', ''));
         $official = str_starts_with($official, '0')
