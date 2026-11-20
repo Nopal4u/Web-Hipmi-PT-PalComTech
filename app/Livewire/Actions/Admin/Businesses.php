@@ -6,7 +6,9 @@ use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
+use App\Models\BusinessSubmission;
 use App\Support\Media;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -143,9 +145,17 @@ class Businesses extends Component
     {
         $this->authorizeModule('businesses');
 
-        $business = Business::findOrFail($id);
-        $business->delete();
-        AuditLog::record('DELETE', 'UMKM', 'menghapus usaha: '.$business->name);
+        DB::transaction(function () use ($id) {
+            $business = Business::findOrFail($id);
+
+            BusinessSubmission::where('business_id', $id)
+                ->update(['status' => 'menunggu', 'business_id' => null]);
+
+            $business->delete();
+
+            AuditLog::record('DELETE', 'UMKM', 'menghapus usaha: '.$business->name);
+        });
+
         session()->flash('status', 'Usaha dihapus.');
 
         if ($this->editingId === $id) {
