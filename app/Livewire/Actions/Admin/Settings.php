@@ -112,6 +112,45 @@ class Settings extends Component
         }
 
         DB::transaction(function () use ($payload) {
+            // Hapus data lama sebelum memulihkan, hanya untuk tabel yang memang
+            // ada di cadangan. Urutan: child → parent agar FK tidak melanggar.
+            if (array_key_exists('submissions', $payload)) {
+                BusinessSubmission::query()->delete();
+            }
+
+            if (array_key_exists('businesses', $payload)) {
+                BusinessPhoto::query()->delete();
+                Business::query()->delete();
+            }
+
+            if (array_key_exists('albums', $payload)) {
+                GalleryPhoto::query()->delete();
+                GalleryAlbum::query()->delete();
+            }
+
+            if (array_key_exists('members', $payload)) {
+                Member::query()->delete();
+            }
+
+            if (array_key_exists('programs', $payload)) {
+                Program::query()->delete();
+            }
+
+            if (array_key_exists('information', $payload)) {
+                Information::query()->delete();
+            }
+
+            if (array_key_exists('registrations', $payload)) {
+                Registration::query()->delete();
+            }
+
+            // Divisi adalah parent; hanya hapus ketika kedua child-nya ikut di-backup.
+            if (array_key_exists('divisions', $payload)
+                && array_key_exists('members', $payload)
+                && array_key_exists('programs', $payload)) {
+                Division::query()->delete();
+            }
+
             foreach (($payload['settings'] ?? []) as $key => $value) {
                 Setting::put((string) $key, is_scalar($value) ? (string) $value : json_encode($value, JSON_UNESCAPED_UNICODE));
             }
@@ -176,11 +215,15 @@ class Settings extends Component
                 }
             }
 
+            $businessMap = [];
+
             foreach (($payload['businesses'] ?? []) as $row) {
                 $business = Business::updateOrCreate(['id' => $row['id']], $this->pickFields($row, [
                     'name', 'category', 'color', 'founder', 'description',
                     'instagram', 'whatsapp', 'logo', 'is_active', 'sort_order',
                 ]));
+
+                $businessMap[$row['id']] = $business->id;
 
                 $business->photos()->delete();
 
@@ -194,10 +237,15 @@ class Settings extends Component
             }
 
             foreach (($payload['submissions'] ?? []) as $row) {
-                BusinessSubmission::updateOrCreate(['id' => $row['id']], $this->pickFields($row, [
+                $attrs = $this->pickFields($row, [
                     'brand', 'category', 'description', 'founder', 'study_program',
                     'year', 'nim', 'whatsapp', 'instagram', 'status', 'business_id', 'photos',
-                ]));
+                ]);
+                $attrs['business_id'] = ! empty($row['business_id'])
+                    ? ($businessMap[$row['business_id']] ?? null)
+                    : null;
+
+                BusinessSubmission::updateOrCreate(['id' => $row['id']], $attrs);
             }
 
             foreach (($payload['registrations'] ?? []) as $row) {
