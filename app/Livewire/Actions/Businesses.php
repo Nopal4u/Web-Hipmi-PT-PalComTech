@@ -48,7 +48,7 @@ class Businesses extends Component
                 'description' => ['required', 'string', 'max:400'],
             ],
             3 => [
-                'whatsapp'  => ['required', 'string', 'min:10', 'max:20'],
+                'whatsapp'  => ['required', 'string', 'regex:/^\+?[\d\s\-().]{8,20}$/'],
                 'instagram' => ['nullable', 'string', 'max:40'],
                 'photos'    => ['array', 'max:5'],
                 'photos.*'  => ['image', 'max:4096'],
@@ -100,7 +100,7 @@ class Businesses extends Component
             'brand'         => ['required', 'string', 'max:100'],
             'category'      => ['required', 'in:'.implode(',', array_keys(Business::CATEGORIES))],
             'description'   => ['required', 'string', 'max:400'],
-            'whatsapp'      => ['required', 'string', 'min:10', 'max:20'],
+            'whatsapp'      => ['required', 'string', 'regex:/^\+?[\d\s\-().]{8,20}$/'],
             'instagram'     => ['nullable', 'string', 'max:40'],
             'photos'        => ['array', 'max:5'],
             'photos.*'      => ['image', 'max:4096'],
@@ -112,6 +112,16 @@ class Businesses extends Component
             'description'   => 'deskripsi usaha',
             'whatsapp'      => 'nomor WhatsApp',
         ]);
+
+        $digits = preg_replace('/\D/', '', $data['whatsapp']);
+
+        if (strlen($digits) < 8) {
+            $this->addError('whatsapp', 'Nomor WhatsApp tidak valid (minimal 8 digit angka).');
+
+            return;
+        }
+
+        $this->whatsapp = $digits;
 
         $paths = [];
         foreach ($this->photos as $photo) {
@@ -126,7 +136,7 @@ class Businesses extends Component
             'study_program' => $data['study_program'],
             'year'          => $data['year'],
             'nim'           => $data['nim'],
-            'whatsapp'      => preg_replace('/\D/', '', $data['whatsapp']),
+            'whatsapp'      => $digits,
             'instagram'     => ltrim($data['instagram'] ?? '', '@'),
             'status'        => 'menunggu',
             'photos'        => $paths,

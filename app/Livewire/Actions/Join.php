@@ -39,7 +39,7 @@ class Join extends Component
         $data = $this->validate([
             'name'          => ['required', 'string', 'max:120'],
             'study_program' => ['nullable', 'string', 'max:120'],
-            'whatsapp'      => ['required', 'string', 'min:10', 'max:20'],
+            'whatsapp'      => ['required', 'string', 'regex:/^\+?[\d\s\-().]{8,20}$/'],
             'motivation'    => ['nullable', 'string', 'max:800'],
         ], [], [
             'name'     => 'nama lengkap',
@@ -47,6 +47,15 @@ class Join extends Component
         ]);
 
         $digits = preg_replace('/\D/', '', $data['whatsapp']);
+
+        if (strlen($digits) < 8) {
+            $this->addError('whatsapp', 'Nomor WhatsApp tidak valid (minimal 8 digit angka).');
+
+            return;
+        }
+
+        $this->whatsapp = $digits;
+
         $wa = str_starts_with($digits, '0')
             ? '62'.substr($digits, 1)
             : (str_starts_with($digits, '8') ? '62'.$digits : $digits);
