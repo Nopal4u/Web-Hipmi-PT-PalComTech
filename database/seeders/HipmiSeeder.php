@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class HipmiSeeder extends Seeder
 {
@@ -265,10 +266,13 @@ class HipmiSeeder extends Seeder
         ]);
 
         /* ------------------------------------------------------------------
-         |  AKUN ADMIN (password awal: hipmi2026)
+         |  AKUN ADMIN (password awal dari env atau acak saat seeding)
          * ------------------------------------------------------------------ */
+        $seedPassword = env('SEED_ADMIN_PASSWORD') ?: Str::password(16);
+
         $users = [
             ['Super Admin HIPMI', 'super_admin', 'super@hipmi.local', 'Ketua Umum', 'super_admin'],
+            ['Admin Operasional HIPMI', 'admin_ops', 'operasional@hipmi.local', 'Sekretariat & BPH', 'admin_operasional'],
             ['Admin Media & Kominfo', 'admin_kominfo', 'kominfo@hipmi.local', 'Media & Kominfo', 'admin_media'],
             ['Admin Divisi UMKM', 'admin_umkm', 'umkm@hipmi.local', 'Pengembangan UMKM', 'admin_umkm'],
         ];
@@ -283,9 +287,11 @@ class HipmiSeeder extends Seeder
                     'role' => $role,
                     'is_active' => true,
                     'must_change_password' => true,
-                    'password' => Hash::make('hipmi2026'),
+                    'password' => Hash::make($seedPassword),
                 ]
             );
+
+            $this->command?->info($username.' : '.$seedPassword);
         }
 
         /* ------------------------------------------------------------------
@@ -295,8 +301,8 @@ class HipmiSeeder extends Seeder
             'site_name' => 'HIPMI PT PalComTech',
             'site_tagline' => 'Hub Wirausaha Muda ITB PalComTech',
             'whatsapp' => '62000000000',
-            'email' => 'info@hipmipt.org',
-            'instagram' => 'hipmipt',
+            'email' => 'hipmipt.itbpalcomtech.plg@gmail.com',
+            'instagram' => 'hipmipt.itbpct',
             'secretariat' => 'Sekretariat HIPMI PT · ITB PalComTech',
             'ticker' => json_encode([
                 'GALERI KEGIATAN & KATALOG USAHA MAHASISWA',

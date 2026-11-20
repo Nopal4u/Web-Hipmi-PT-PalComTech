@@ -46,7 +46,7 @@
     <ul style="margin:12px 0 0;padding-left:20px;font-size:14px;color:#475569;line-height:1.9">
       <li>Minimal 8 karakter, disarankan kombinasi huruf, angka, dan simbol.</li>
       <li>Jangan bagikan kata sandi kepada pengurus lain.</li>
-      <li>Ganti kata sandi default <b>hipmi2026</b> segera setelah login pertama.</li>
+      <li>Ganti kata sandi default Anda segera setelah login pertama kali.</li>
       <li>Gunakan tombol keluar setelah selesai memakai perangkat bersama.</li>
     </ul>
   </div>
