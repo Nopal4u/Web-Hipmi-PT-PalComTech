@@ -132,7 +132,7 @@ class Accounts extends Component
         $user = User::findOrFail($id);
 
         if ($user->id === auth()->id()
-            || ($user->role === 'super_admin' && User::where('role', 'super_admin')->count() < 2)
+            || ($user->role === 'super_admin' && User::where('role', 'super_admin')->where('is_active', true)->count() < 2)
         ) {
             session()->flash('status', 'Tidak dapat menghapus akun sendiri atau Super Admin terakhir. Gunakan Nonaktifkan.');
 
