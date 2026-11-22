@@ -10,7 +10,6 @@ use App\Models\BusinessSubmission;
 use App\Support\Media;
 use App\Support\Rules;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -76,27 +75,43 @@ class Businesses extends Component
         $data['whatsapp'] = preg_replace('/\D/', '', $data['whatsapp']);
         $data['instagram'] = ltrim((string) ($data['instagram'] ?? ''), '@');
 
-        if ($this->logo) {
-            $data['logo'] = $this->logo->store('businesses', 'public');
-        }
+        $editing = $this->editingId ? Business::findOrFail($this->editingId) : null;
+        $oldLogo = $editing?->logo;
 
-        if ($this->editingId) {
-            $business = Business::findOrFail($this->editingId);
-            $business->update($data);
+        $business = Media::transactionWithFiles(function (array &$newPaths) use ($data, $uploads, $editing) {
+            if ($this->logo) {
+                $data['logo'] = $this->logo->store('businesses', 'public');
+                $newPaths[] = $data['logo'];
+            }
+
+            if ($editing) {
+                $editing->update($data);
+                $business = $editing;
+            } else {
+                $business = Business::create($data);
+            }
+
+            foreach ($uploads as $upload) {
+                $path = $upload->store('businesses', 'public');
+                $newPaths[] = $path;
+                BusinessPhoto::create([
+                    'business_id' => $business->id,
+                    'path'        => $path,
+                    'sort_order'  => (int) BusinessPhoto::where('business_id', $business->id)->max('sort_order') + 1,
+                ]);
+            }
+
+            return $business;
+        });
+
+        Media::delete([$oldLogo]);
+
+        if ($editing) {
             AuditLog::record('UPDATE', 'UMKM', 'memperbarui usaha: '.$business->name);
             session()->flash('status', 'Usaha berhasil diperbarui.');
         } else {
-            $business = Business::create($data);
             AuditLog::record('CREATE', 'UMKM', 'menambah usaha: '.$business->name);
             session()->flash('status', 'Usaha berhasil ditambahkan.');
-        }
-
-        foreach ($uploads as $upload) {
-            BusinessPhoto::create([
-                'business_id' => $business->id,
-                'path'        => $upload->store('businesses', 'public'),
-                'sort_order'  => (int) BusinessPhoto::where('business_id', $business->id)->max('sort_order') + 1,
-            ]);
         }
 
         $this->resetForm();
@@ -140,7 +155,7 @@ class Businesses extends Component
         $photo = BusinessPhoto::findOrFail($photoId);
         $path = $photo->path;
         $photo->delete();
-        Storage::disk('public')->delete($path);
+        Media::delete([$path], Media::referencedBusinessPaths());
         AuditLog::record('DELETE', 'UMKM', 'menghapus foto usaha #'.$photo->business_id);
         session()->flash('status', 'Foto dihapus.');
     }
@@ -167,9 +182,7 @@ class Businesses extends Component
             return $paths;
         });
 
-        foreach ($paths as $path) {
-            Storage::disk('public')->delete($path);
-        }
+        Media::delete($paths, Media::referencedBusinessPaths());
 
         session()->flash('status', 'Usaha dihapus.');
 

@@ -8,7 +8,6 @@ use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
 use App\Support\Media;
 use App\Support\Rules;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -63,23 +62,35 @@ class Gallery extends Component
         $uploads = $this->photos;
         unset($data['photos']);
 
-        if ($this->editingId) {
-            $album = GalleryAlbum::findOrFail($this->editingId);
-            $album->update($data);
+        $editing = $this->editingId ? GalleryAlbum::findOrFail($this->editingId) : null;
+
+        $album = Media::transactionWithFiles(function (array &$newPaths) use ($data, $uploads, $editing) {
+            if ($editing) {
+                $editing->update($data);
+                $album = $editing;
+            } else {
+                $album = GalleryAlbum::create($data);
+            }
+
+            foreach ($uploads as $upload) {
+                $path = $upload->store('gallery', 'public');
+                $newPaths[] = $path;
+                GalleryPhoto::create([
+                    'gallery_album_id' => $album->id,
+                    'path'             => $path,
+                    'sort_order'       => (int) GalleryPhoto::where('gallery_album_id', $album->id)->max('sort_order') + 1,
+                ]);
+            }
+
+            return $album;
+        });
+
+        if ($editing) {
             AuditLog::record('UPDATE', 'GALERI', 'memperbarui album: '.$album->title);
             session()->flash('status', 'Album berhasil diperbarui.');
         } else {
-            $album = GalleryAlbum::create($data);
             AuditLog::record('CREATE', 'GALERI', 'menambah album: '.$album->title);
             session()->flash('status', 'Album berhasil ditambahkan.');
-        }
-
-        foreach ($uploads as $upload) {
-            GalleryPhoto::create([
-                'gallery_album_id' => $album->id,
-                'path'             => $upload->store('gallery', 'public'),
-                'sort_order'       => (int) GalleryPhoto::where('gallery_album_id', $album->id)->max('sort_order') + 1,
-            ]);
         }
 
         $this->resetForm();
@@ -110,7 +121,7 @@ class Gallery extends Component
         $photo = GalleryPhoto::findOrFail($photoId);
         $path = $photo->path;
         $photo->delete();
-        Storage::disk('public')->delete($path);
+        Media::delete([$path]);
         AuditLog::record('DELETE', 'GALERI', 'menghapus foto dari album #'.$photo->gallery_album_id);
         session()->flash('status', 'Foto dihapus.');
     }
@@ -158,9 +169,7 @@ class Gallery extends Component
         $paths = $album->photos->pluck('path')->all();
         $album->delete();
 
-        foreach ($paths as $path) {
-            Storage::disk('public')->delete($path);
-        }
+        Media::delete($paths);
 
         AuditLog::record('DELETE', 'GALERI', 'menghapus album: '.$album->title);
         session()->flash('status', 'Album dihapus.');

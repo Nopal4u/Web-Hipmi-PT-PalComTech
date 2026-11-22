@@ -70,6 +70,10 @@ class Businesses extends Component
                 'whatsapp'      => 'nomor WhatsApp',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
+            // Livewire hanya mengisi error bag lewat exception handler-nya.
+            // Karena exception ditangkap di sini, isi bag secara manual agar @error tampil.
+            $this->setErrorBag($e->validator->errors());
+
             return false;
         }
 
@@ -123,24 +127,25 @@ class Businesses extends Component
 
         $this->whatsapp = $digits;
 
-        $paths = [];
-        foreach ($this->photos as $photo) {
-            $paths[] = $photo->store('submissions', 'public');
-        }
+        $submission = Media::transactionWithFiles(function (array &$paths) use ($data, $digits) {
+            foreach ($this->photos as $photo) {
+                $paths[] = $photo->store('submissions', 'public');
+            }
 
-        $submission = BusinessSubmission::create([
-            'brand'         => $data['brand'],
-            'category'      => $data['category'],
-            'description'   => $data['description'],
-            'founder'       => $data['founder'],
-            'study_program' => $data['study_program'],
-            'year'          => $data['year'],
-            'nim'           => $data['nim'],
-            'whatsapp'      => $digits,
-            'instagram'     => ltrim($data['instagram'] ?? '', '@'),
-            'status'        => 'menunggu',
-            'photos'        => $paths,
-        ]);
+            return BusinessSubmission::create([
+                'brand'         => $data['brand'],
+                'category'      => $data['category'],
+                'description'   => $data['description'],
+                'founder'       => $data['founder'],
+                'study_program' => $data['study_program'],
+                'year'          => $data['year'],
+                'nim'           => $data['nim'],
+                'whatsapp'      => $digits,
+                'instagram'     => ltrim($data['instagram'] ?? '', '@'),
+                'status'        => 'menunggu',
+                'photos'        => $paths,
+            ]);
+        });
 
         AuditLog::record('CREATE', 'PENGAJUAN', 'pengajuan usaha baru: '.$submission->brand);
 

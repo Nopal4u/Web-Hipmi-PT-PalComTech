@@ -146,6 +146,43 @@ class Settings extends Component
             }
         }
 
+        $divisionIds = array_map(fn (array $row) => (int) $row['id'], $payload['divisions'] ?? []);
+        $businessIds = array_map(fn (array $row) => (int) $row['id'], $payload['businesses'] ?? []);
+
+        foreach (($payload['members'] ?? []) as $index => $row) {
+            if (! empty($row['division_id']) && ! in_array((int) $row['division_id'], $divisionIds, true)) {
+                $this->addError('backupFile', 'Members baris '.($index + 1).' merujuk divisi yang tidak ada di cadangan.');
+                $this->reset('backupFile');
+
+                return;
+            }
+        }
+
+        foreach (($payload['programs'] ?? []) as $index => $row) {
+            if (! empty($row['division_id']) && ! in_array((int) $row['division_id'], $divisionIds, true)) {
+                $this->addError('backupFile', 'Programs baris '.($index + 1).' merujuk divisi yang tidak ada di cadangan.');
+                $this->reset('backupFile');
+
+                return;
+            }
+        }
+
+        foreach (($payload['submissions'] ?? []) as $index => $row) {
+            if (! empty($row['business_id']) && ! in_array((int) $row['business_id'], $businessIds, true)) {
+                $this->addError('backupFile', 'Submissions baris '.($index + 1).' merujuk usaha yang tidak ada di cadangan.');
+                $this->reset('backupFile');
+
+                return;
+            }
+
+            if (($row['status'] ?? null) === 'disetujui' && empty($row['business_id'])) {
+                $this->addError('backupFile', 'Submissions baris '.($index + 1).' disetujui tetapi tidak punya usaha.');
+                $this->reset('backupFile');
+
+                return;
+            }
+        }
+
         DB::transaction(function () use ($payload) {
             // Hapus data lama sebelum memulihkan, hanya untuk tabel yang memang
             // ada di cadangan. Urutan: child → parent agar FK tidak melanggar.
@@ -154,6 +191,8 @@ class Settings extends Component
             }
 
             if (array_key_exists('businesses', $payload)) {
+                BusinessSubmission::whereNotNull('business_id')
+                    ->update(['status' => 'menunggu', 'business_id' => null]);
                 BusinessPhoto::query()->delete();
                 Business::query()->delete();
             }

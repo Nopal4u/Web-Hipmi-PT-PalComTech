@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\BusinessPhoto;
+use App\Models\BusinessSubmission;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class Media
@@ -37,5 +40,50 @@ class Media
             || str_starts_with($path, '/')
             || str_starts_with($path, 'data:')
         );
+    }
+
+    /** Hapus file lokal setelah DB sukses, kecuali path yang masih dipakai tabel lain. */
+    public static function delete($paths, array $keep = []): void
+    {
+        foreach (array_filter((array) $paths, 'is_string') as $path) {
+            if ($path === '' || self::isExternal($path) || in_array($path, $keep, true)) {
+                continue;
+            }
+
+            if (! Storage::disk('public')->delete($path)) {
+                report("Gagal menghapus file publik: {$path}");
+            }
+        }
+    }
+
+    /**
+     * Jalankan penulisan DB dan kumpulkan path baru lewat $paths.
+     * Jika transaksi gagal, file baru yang sudah tersimpan ikut dibersihkan.
+     */
+    public static function transactionWithFiles(callable $callback): mixed
+    {
+        $paths = [];
+
+        try {
+            return DB::transaction(function () use (&$paths, $callback) {
+                return $callback($paths);
+            });
+        } catch (\Throwable $e) {
+            self::delete($paths);
+
+            throw $e;
+        }
+    }
+
+    /** Path foto yang masih direferensikan pengajuan atau katalog usaha. */
+    public static function referencedBusinessPaths(): array
+    {
+        $paths = BusinessPhoto::query()->pluck('path')->all();
+
+        foreach (BusinessSubmission::query()->pluck('photos') as $photos) {
+            $paths = array_merge($paths, (array) $photos);
+        }
+
+        return array_values(array_unique(array_filter($paths, 'is_string')));
     }
 }

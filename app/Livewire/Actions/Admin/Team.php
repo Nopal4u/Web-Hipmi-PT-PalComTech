@@ -10,6 +10,7 @@ use App\Support\Media;
 use App\Support\Rules;
 use App\Support\Url;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Renderless;
@@ -170,6 +171,29 @@ class Team extends Component
             return;
         }
 
+        $this->resetErrorBag('people.'.$id);
+
+        $rules = array_diff_key(Rules::memberRow(), array_flip(['mods', 'mods.*']));
+        $rules['year'] = ['nullable', 'string', 'max:8', function ($attribute, $value, $fail) {
+            if ($value !== null && $value !== '' && ! preg_match('/^\d{4}$/', (string) $value)) {
+                $fail('Angkatan harus empat digit.');
+            }
+        }];
+        $validator = Validator::make($row, $rules);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->toArray() as $field => $messages) {
+                $this->addError('people.'.$id.'.'.$field, $messages[0]);
+            }
+
+            return;
+        }
+
+        $mods = array_values(array_unique(array_filter(
+            (array) ($row['mods'] ?? []),
+            fn ($module) => isset(Member::MODULES[$module])
+        )));
+
         $member->fill([
             'name'          => trim((string) ($row['name'] ?? '')),
             'position'      => trim((string) ($row['position'] ?? '')),
@@ -184,7 +208,7 @@ class Team extends Component
             'portfolio_url' => Url::external($row['portfolio_url'] ?? null) ?? '',
             'linkedin'      => Url::external($row['linkedin'] ?? null) ?? '',
             'instagram'     => trim((string) ($row['instagram'] ?? '')),
-            'mods'          => array_values((array) ($row['mods'] ?? [])),
+            'mods'          => $mods,
         ]);
 
         if (! $member->isDirty()) {
@@ -229,11 +253,17 @@ class Team extends Component
 
         $extension = $file->guessExtension();
         $extension = in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) ? $extension : 'png';
-        $path = $file->storeAs('members', Str::random(40).'.'.$extension, 'public');
-
         $oldPath = $member->photo;
+        $path = null;
 
-        $member->update(['photo' => $path]);
+        Media::transactionWithFiles(function (array &$newPaths) use (&$path, $file, $member, $extension) {
+            $path = $file->storeAs('members', Str::random(40).'.'.$extension, 'public');
+            $newPaths[] = $path;
+            $member->update(['photo' => $path]);
+        });
+
+        Media::delete([$oldPath]);
+
         $this->people[$id]['photo'] = $path;
         unset($this->photoUploads[$id]);
 
@@ -251,7 +281,9 @@ class Team extends Component
             return;
         }
 
+        $oldPath = $member->photo;
         $member->update(['photo' => null]);
+        Media::delete([$oldPath]);
         $this->people[$id]['photo'] = '';
 
         $this->touch();
@@ -335,7 +367,7 @@ class Team extends Component
         Member::create([
             'division_id'  => $divisionId,
             'group'        => 'division',
-            'name'         => '',
+            'name'         => 'Anggota Baru',
             'position'     => 'Anggota',
             'profile_type' => 'mahasiswa',
             'sort_order'   => $sort + 1,
@@ -378,7 +410,9 @@ class Team extends Component
         }
 
         $name = $member->name;
+        $oldPath = $member->photo;
         $member->delete();
+        Media::delete([$oldPath]);
         unset($this->people[$id]);
 
         $this->touch();
@@ -472,6 +506,8 @@ class Team extends Component
         }
 
         $divisionByNumeral = Division::all()->keyBy('numeral');
+        $oldPaths = Member::whereNotNull('photo')->pluck('photo')->all();
+        $newPaths = array_filter(array_column($rows, 'photo'), 'is_string');
 
         DB::transaction(function () use ($rows, $divisionByNumeral) {
             Member::query()->delete();
@@ -517,8 +553,11 @@ class Team extends Component
             }
         });
 
+        Media::delete($oldPaths, $newPaths);
+
         $this->reset('importFile');
         $this->loadPeople();
+        $this->modsEpoch++;
         $this->touch();
 
         AuditLog::record('IMPORT', 'STRUKTUR', 'memulihkan struktur pengurus dari cadangan JSON');

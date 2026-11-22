@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
+use App\Support\Media;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -60,11 +61,22 @@ class Submissions extends Component
 
         $submission = BusinessSubmission::findOrFail($id);
 
-        if ($submission->business_id) {
-            Business::whereKey($submission->business_id)->delete();
-        }
+        $paths = DB::transaction(function () use ($submission) {
+            $business = $submission->business_id
+                ? Business::find($submission->business_id)
+                : null;
 
-        $submission->update(['status' => 'ditolak', 'business_id' => null]);
+            $paths = $business
+                ? array_filter(array_merge([$business->logo], $business->photos->pluck('path')->all()))
+                : [];
+
+            $business?->delete();
+            $submission->update(['status' => 'ditolak', 'business_id' => null]);
+
+            return $paths;
+        });
+
+        Media::delete($paths, Media::referencedBusinessPaths());
 
         if ($this->reviewingId === $submission->id) {
             $this->cancelReview();
@@ -79,7 +91,9 @@ class Submissions extends Component
         $this->authorizeModule('submissions');
 
         $submission = BusinessSubmission::findOrFail($id);
+        $paths = $submission->photos ?? [];
         $submission->delete();
+        Media::delete($paths, Media::referencedBusinessPaths());
 
         if ($this->reviewingId === $id) {
             $this->cancelReview();
@@ -136,21 +150,31 @@ class Submissions extends Component
 
         $submission = BusinessSubmission::findOrFail($this->reviewingId);
         $wasApproved = $submission->status === 'disetujui';
+        $original = array_values($submission->photos ?? []);
 
-        $photos = array_values($this->reviewPhotos);
+        [$photos] = Media::transactionWithFiles(function (array &$newPaths) use ($submission) {
+            $photos = array_values($this->reviewPhotos);
 
-        foreach ($this->newPhotos as $upload) {
-            if (count($photos) >= 5) {
-                break;
+            foreach ($this->newPhotos as $upload) {
+                if (count($photos) >= 5) {
+                    break;
+                }
+
+                $path = $upload->store('submissions', 'public');
+                $newPaths[] = $path;
+                $photos[] = $path;
             }
 
-            $photos[] = $upload->store('submissions', 'public');
-        }
+            $photos = array_slice($photos, 0, 5);
+            $submission->update([
+                'description' => trim($this->reviewDescription),
+                'photos'      => $photos,
+            ]);
 
-        $submission->update([
-            'description' => trim($this->reviewDescription),
-            'photos'      => array_slice($photos, 0, 5),
-        ]);
+            return [$photos];
+        });
+
+        Media::delete(array_diff($original, $photos), Media::referencedBusinessPaths());
 
         AuditLog::record('UPDATE', 'PENGAJUAN', 'memperbarui pengajuan usaha: '.$submission->brand);
 
@@ -176,21 +200,23 @@ class Submissions extends Component
     protected function publishSubmission(BusinessSubmission $submission): void
     {
         DB::transaction(function () use ($submission) {
-            $meta = Business::CATEGORIES[$submission->category] ?? null;
+            // Baca ulang dengan kunci agar dua approve konkuren tidak membuat dua usaha.
+            $current = BusinessSubmission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
+            $meta = Business::CATEGORIES[$current->category] ?? null;
 
             $data = [
-                'name'        => $submission->brand,
-                'category'    => $submission->category,
+                'name'        => $current->brand,
+                'category'    => $current->category,
                 'color'       => $meta['color'] ?? '#2563EB',
-                'founder'     => trim($submission->founder.' · '.$submission->study_program, ' ·'),
-                'description' => $submission->description,
-                'instagram'   => $submission->instagram,
-                'whatsapp'    => preg_replace('/\D/', '', (string) $submission->whatsapp),
+                'founder'     => trim($current->founder.' · '.$current->study_program, ' ·'),
+                'description' => $current->description,
+                'instagram'   => $current->instagram,
+                'whatsapp'    => preg_replace('/\D/', '', (string) $current->whatsapp),
                 'is_active'   => true,
             ];
 
-            $business = $submission->business_id
-                ? Business::find($submission->business_id)
+            $business = $current->business_id
+                ? Business::whereKey($current->business_id)->lockForUpdate()->first()
                 : null;
 
             if ($business) {
@@ -201,7 +227,7 @@ class Submissions extends Component
                 $business = Business::create($data);
             }
 
-            foreach (array_values($submission->photos ?? []) as $index => $path) {
+            foreach (array_values($current->photos ?? []) as $index => $path) {
                 BusinessPhoto::create([
                     'business_id' => $business->id,
                     'path'        => $path,
@@ -209,7 +235,7 @@ class Submissions extends Component
                 ]);
             }
 
-            $submission->update(['status' => 'disetujui', 'business_id' => $business->id]);
+            $current->update(['status' => 'disetujui', 'business_id' => $business->id]);
         });
     }
 
