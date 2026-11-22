@@ -24,7 +24,7 @@ class Information extends Model
     ];
 
     protected $fillable = [
-        'title', 'category', 'date_label', 'status', 'summary',
+        'title', 'category', 'date_label', 'status', 'previous_status', 'summary',
         'description', 'action_label', 'action_url', 'banner',
         'is_pinned', 'is_hidden',
     ];

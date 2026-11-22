@@ -179,8 +179,16 @@ class Info extends Component
         $this->authorizeModule('info');
 
         $info = Information::findOrFail($id);
-        $info->status = $info->status === 'tutup' ? 'buka' : 'tutup';
-        $info->save();
+
+        if ($info->status === 'tutup') {
+            $restore = $info->previous_status && isset(Information::STATUSES[$info->previous_status])
+                ? $info->previous_status
+                : 'buka';
+
+            $info->update(['status' => $restore, 'previous_status' => null]);
+        } else {
+            $info->update(['status' => 'tutup', 'previous_status' => $info->status]);
+        }
 
         AuditLog::record('UPDATE', 'PENGUMUMAN', ($info->status === 'tutup' ? 'menutup' : 'mengaktifkan').' informasi: '.$info->title);
         session()->flash('status', $info->status === 'tutup' ? 'Informasi ditutup.' : 'Informasi diaktifkan kembali.');
