@@ -226,7 +226,7 @@ class Businesses extends Component
             }))
             ->when($this->categoryFilter !== 'semua', fn ($query) => $query->where('category', $this->categoryFilter))
             ->ordered()
-            ->get();
+            ->paginate(25);
 
         $editing = $this->editingId
             ? Business::with('photos')->find($this->editingId)

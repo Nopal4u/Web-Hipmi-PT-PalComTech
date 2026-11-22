@@ -14,13 +14,15 @@ class Gallery extends Component
 
     public function render()
     {
-        $all = GalleryAlbum::with('photos')->ordered()->get();
+        $query = GalleryAlbum::with('photos')->ordered();
 
-        $albums = $this->filter === 'Semua'
-            ? $all
-            : $all->where('category', $this->filter)->values();
+        if ($this->filter !== 'Semua') {
+            $query->where('category', $this->filter);
+        }
 
-        $payload = $all->map(fn (GalleryAlbum $album) => [
+        $albums = $query->get();
+
+        $payload = $albums->map(fn (GalleryAlbum $album) => [
             'id'          => $album->id,
             'title'       => $album->title,
             'date'        => $album->date_label,

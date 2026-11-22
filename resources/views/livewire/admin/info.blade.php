@@ -156,6 +156,8 @@
       @empty
         <p class="empty">Belum ada informasi. Tambahkan lewat formulir di samping.</p>
       @endforelse
+
+      {{ $items->links() }}
     </div>
   </div>
 </div>

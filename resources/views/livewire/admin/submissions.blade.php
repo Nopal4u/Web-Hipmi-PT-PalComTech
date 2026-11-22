@@ -172,5 +172,7 @@
       @endforelse
     </tbody>
   </table>
+
+  {{ $submissions->links() }}
 </div>
 </div>

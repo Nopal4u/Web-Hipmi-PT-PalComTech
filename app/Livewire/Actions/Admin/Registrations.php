@@ -108,7 +108,7 @@ class Registrations extends Component
             }))
             ->when($this->statusFilter !== 'semua', fn ($query) => $query->where('status', $this->statusFilter))
             ->latest()
-            ->get();
+            ->paginate(25);
 
         return view('livewire.admin.registrations', [
             'registrations' => $registrations,

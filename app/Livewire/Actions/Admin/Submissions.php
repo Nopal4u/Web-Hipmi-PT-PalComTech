@@ -294,7 +294,7 @@ class Submissions extends Component
             }))
             ->when($this->statusFilter !== 'semua', fn ($query) => $query->where('status', $this->statusFilter))
             ->latest()
-            ->get();
+            ->paginate(25);
 
         $reviewing = $this->reviewingId
             ? BusinessSubmission::find($this->reviewingId)

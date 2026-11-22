@@ -16,8 +16,13 @@ class Home extends Component
 
     public function render()
     {
-        $albums = GalleryAlbum::with('photos')->ordered()->get();
-        $information = Information::visible()->orderByDesc('is_pinned')->latest()->get();
+        $albums = $this->filter === 'info'
+            ? collect()
+            : GalleryAlbum::with('photos')->orderByDesc('is_pinned')->latest()->limit(4)->get();
+
+        $information = $this->filter === 'dok'
+            ? collect()
+            : Information::visible()->orderByDesc('is_pinned')->latest()->limit(4)->get();
 
         $items = collect();
 

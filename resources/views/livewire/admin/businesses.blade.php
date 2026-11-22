@@ -74,6 +74,8 @@
         @endforelse
       </tbody>
     </table>
+
+    {{ $businesses->links() }}
   </div>
   <div class="adm-tf">
     <span>Total usaha mahasiswa</span>

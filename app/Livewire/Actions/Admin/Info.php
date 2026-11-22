@@ -337,7 +337,7 @@ class Info extends Component
             ->when($this->statusFilter === 'aktif', fn ($query) => $query->where('status', '!=', 'tutup'))
             ->when($this->statusFilter === 'tutup', fn ($query) => $query->where('status', 'tutup'))
             ->latest()
-            ->get();
+            ->paginate(25);
 
         return view('livewire.admin.info', [
             'items'      => $items,
