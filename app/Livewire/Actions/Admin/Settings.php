@@ -15,7 +15,6 @@ use App\Models\Member;
 use App\Models\Program;
 use App\Models\Registration;
 use App\Models\Setting;
-use App\Models\User;
 use App\Support\Rules;
 use App\Support\Url;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +61,6 @@ class Settings extends Component
             'businesses'    => Business::with('photos')->ordered()->get()->toArray(),
             'submissions'   => BusinessSubmission::latest()->get()->toArray(),
             'registrations' => Registration::latest()->get()->toArray(),
-            'users'         => User::query()->get(['id', 'name', 'username', 'email', 'division', 'role', 'is_active'])->toArray(),
         ];
 
         $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

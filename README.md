@@ -57,6 +57,10 @@ php artisan view:cache
 
 Jangan lupa jalankan `hipmi:reset-default-passwords` sekali pada database produksi yang sudah ada (lihat bagian sebelumnya).
 
+### Cadangan data
+
+Menu **Pengaturan → Unduh Cadangan** mengekspor konten situs (pengaturan, struktur, program, informasi, galeri, usaha, pengajuan, pendaftaran). Akun admin **tidak ikut** diekspor: berkas cadangan tidak memuat `users`, hash sandi, atau data login. Setelah impor cadangan ke instalasi baru, buat akun admin dengan `php artisan db:seed` lalu ganti password default.
+
 ### Environment wajib produksi
 
 ```dotenv
@@ -66,7 +70,8 @@ APP_KEY=                 # hasil php artisan key:generate
 APP_URL=https://domain-anda
 SESSION_DRIVER=database
 SESSION_SECURE_COOKIE=true
-DB_BUSY_TIMEOUT=30000
+DB_BUSY_TIMEOUT=30000    # SQLite: tunggu maksimum 30 detik saat database dikunci
+DB_JOURNAL_MODE=WAL      # SQLite: WAL untuk konkurensi pembaca/penulis yang lebih baik
 SITE_WHATSAPP=           # nomor WhatsApp organisasi, angka saja
 SITE_EMAIL=              # email organisasi
 TRUSTED_PROXIES=         # kosongkan jika tidak ada proxy/load balancer
