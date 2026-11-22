@@ -80,20 +80,31 @@ class Accounts extends Component
     {
         $this->authorizeModule('accounts');
 
-        $user = User::findOrFail($id);
+        DB::transaction(function () use ($id) {
+            $activeCount = $this->activeSuperAdminCount();
+            $actor = $this->freshActor();
 
-        if ($user->is_active && (
-            $user->id === auth()->id()
-            || ($user->role === 'super_admin' && User::where('role', 'super_admin')->where('is_active', true)->count() < 2)
-        )) {
-            session()->flash('status', 'Tidak dapat menonaktifkan akun sendiri atau Super Admin aktif terakhir.');
+            if (! $actor?->is_active) {
+                session()->flash('status', 'Sesi ini sudah tidak aktif.');
 
-            return;
-        }
+                return;
+            }
 
-        $user->update(['is_active' => ! $user->is_active]);
-        AuditLog::record('UPDATE', 'AKUN', ($user->is_active ? 'mengaktifkan' : 'menonaktifkan').' akun: '.$user->username);
-        session()->flash('status', 'Status akun diperbarui.');
+            $user = User::whereKey($id)->lockForUpdate()->firstOrFail();
+
+            if ($user->is_active && (
+                $user->id === $actor->id
+                || ($user->role === 'super_admin' && $activeCount < 2)
+            )) {
+                session()->flash('status', 'Tidak dapat menonaktifkan akun sendiri atau Super Admin aktif terakhir.');
+
+                return;
+            }
+
+            $user->update(['is_active' => ! $user->is_active]);
+            AuditLog::record('UPDATE', 'AKUN', ($user->is_active ? 'mengaktifkan' : 'menonaktifkan').' akun: '.$user->username);
+            session()->flash('status', 'Status akun diperbarui.');
+        });
     }
 
     public function resetPassword(int $id): void
@@ -129,19 +140,40 @@ class Accounts extends Component
     {
         $this->authorizeModule('accounts');
 
-        $user = User::findOrFail($id);
+        DB::transaction(function () use ($id) {
+            $activeCount = $this->activeSuperAdminCount();
+            $actor = $this->freshActor();
 
-        if ($user->id === auth()->id()
-            || ($user->role === 'super_admin' && User::where('role', 'super_admin')->where('is_active', true)->count() < 2)
-        ) {
-            session()->flash('status', 'Tidak dapat menghapus akun sendiri atau Super Admin terakhir. Gunakan Nonaktifkan.');
+            if (! $actor?->is_active) {
+                session()->flash('status', 'Sesi ini sudah tidak aktif.');
 
-            return;
-        }
+                return;
+            }
 
-        $user->delete();
-        AuditLog::record('DELETE', 'AKUN', 'menghapus akun: '.$user->username);
-        session()->flash('status', 'Akun dihapus.');
+            $user = User::whereKey($id)->lockForUpdate()->firstOrFail();
+
+            if ($user->id === $actor->id
+                || ($user->role === 'super_admin' && $activeCount < 2)
+            ) {
+                session()->flash('status', 'Tidak dapat menghapus akun sendiri atau Super Admin terakhir. Gunakan Nonaktifkan.');
+
+                return;
+            }
+
+            $user->delete();
+            AuditLog::record('DELETE', 'AKUN', 'menghapus akun: '.$user->username);
+            session()->flash('status', 'Akun dihapus.');
+        });
+    }
+
+    protected function activeSuperAdminCount(): int
+    {
+        return User::where('role', 'super_admin')->where('is_active', true)->lockForUpdate()->count();
+    }
+
+    protected function freshActor(): ?User
+    {
+        return User::whereKey(auth()->id())->lockForUpdate()->first();
     }
 
     public function resetForm(): void

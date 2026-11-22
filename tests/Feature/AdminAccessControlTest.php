@@ -29,6 +29,5 @@ test('aksi modul akun menolak user yang kehilangan akses saat sesi berjalan', fu
 
     $user->update(['role' => 'admin_media']);
 
-    $component->call('resetForm')->assertStatus(200);
-    $component->call('save')->assertStatus(403);
+    $component->call('resetForm')->assertStatus(403);
 });

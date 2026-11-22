@@ -104,11 +104,11 @@ class HipmiSeeder extends Seeder
             $members = $data['members'];
             unset($data['members']);
 
-            $division = Division::create($data);
+            $division = Division::firstOrCreate(['numeral' => $data['numeral']], $data);
             $divisionModels->push($division);
 
             // Ketua divisi
-            Member::create([
+            Member::firstOrCreate([
                 'division_id' => $division->id,
                 'group' => 'division',
                 'name' => $division->leader_name,
@@ -118,7 +118,7 @@ class HipmiSeeder extends Seeder
             ]);
 
             foreach ($members as $i => $name) {
-                Member::create([
+                Member::firstOrCreate([
                     'division_id' => $division->id,
                     'group' => 'division',
                     'name' => $name,
@@ -132,7 +132,7 @@ class HipmiSeeder extends Seeder
         /* ------------------------------------------------------------------
          |  DOSEN PEMBIMBING & BPH
          * ------------------------------------------------------------------ */
-        Member::create([
+        Member::firstOrCreate([
             'group' => 'dosen',
             'name' => 'Eko Setiawan',
             'position' => 'Dosen Pembimbing',
@@ -149,7 +149,7 @@ class HipmiSeeder extends Seeder
         ];
 
         foreach ($bph as $i => [$position, $name]) {
-            Member::create([
+            Member::firstOrCreate([
                 'group' => 'bph',
                 'name' => $name,
                 'position' => $position,
@@ -172,7 +172,7 @@ class HipmiSeeder extends Seeder
         ];
 
         foreach ($programs as $i => [$schedule, $title, $description, $audience, $divisionIndex, $status]) {
-            Program::create([
+            Program::firstOrCreate([
                 'division_id' => $divisionModels[$divisionIndex]->id,
                 'title' => $title,
                 'description' => $description,
@@ -196,7 +196,7 @@ class HipmiSeeder extends Seeder
         ];
 
         foreach ($albums as $i => [$title, $date, $category, $color, $description, $pinned]) {
-            GalleryAlbum::create([
+            GalleryAlbum::firstOrCreate([
                 'title' => $title,
                 'date_label' => $date,
                 'category' => $category,
@@ -217,7 +217,7 @@ class HipmiSeeder extends Seeder
         ];
 
         foreach ($businesses as $i => [$name, $category, $color, $founder, $description, $instagram]) {
-            Business::create([
+            Business::firstOrCreate([
                 'name' => $name,
                 'category' => $category,
                 'color' => $color,
@@ -233,7 +233,7 @@ class HipmiSeeder extends Seeder
         /* ------------------------------------------------------------------
          |  INFORMASI
          * ------------------------------------------------------------------ */
-        Information::create([
+        Information::firstOrCreate([
             'title' => 'Open Recruitment Pengurus & Anggota Muda Batch II',
             'category' => 'Open Recruitment',
             'date_label' => '10 - 25 November 2026',
@@ -245,7 +245,7 @@ class HipmiSeeder extends Seeder
             'is_pinned' => true,
         ]);
 
-        Information::create([
+        Information::firstOrCreate([
             'title' => 'Kajian Ekonomi: Peluang Usaha Digital',
             'category' => 'Agenda & Event',
             'date_label' => 'November 2026',
@@ -255,7 +255,7 @@ class HipmiSeeder extends Seeder
             'action_label' => 'Daftar Sekarang',
         ]);
 
-        Information::create([
+        Information::firstOrCreate([
             'title' => 'Business Bootcamp Angkatan Baru Telah Selesai',
             'category' => 'Pengumuman',
             'date_label' => 'Agustus 2026',
@@ -314,7 +314,7 @@ class HipmiSeeder extends Seeder
         ];
 
         foreach ($settings as $key => $value) {
-            Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+            Setting::put($key, $value);
         }
     }
 }
