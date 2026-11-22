@@ -16,6 +16,8 @@ use App\Models\Program;
 use App\Models\Registration;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Rules;
+use App\Support\Url;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -111,6 +113,39 @@ class Settings extends Component
             return;
         }
 
+        $tableRules = [
+            'divisions'     => Rules::divisionRow(),
+            'members'       => Rules::memberRow(true),
+            'programs'      => Rules::programRow(true),
+            'information'   => Rules::informationRow(true),
+            'albums'        => Rules::albumRow(true),
+            'businesses'    => Rules::businessRow(true),
+            'submissions'   => Rules::submissionRow(true),
+            'registrations' => Rules::registrationRow(true),
+        ];
+
+        foreach ($tableRules as $key => $rules) {
+            if (! array_key_exists($key, $payload)) {
+                continue;
+            }
+
+            if (! is_array($payload[$key])) {
+                $this->addError('backupFile', ucfirst($key).' bukan daftar yang valid.');
+                $this->reset('backupFile');
+
+                return;
+            }
+
+            $error = Rules::firstRowError($payload[$key], $rules, ucfirst($key));
+
+            if ($error !== null) {
+                $this->addError('backupFile', $error);
+                $this->reset('backupFile');
+
+                return;
+            }
+        }
+
         DB::transaction(function () use ($payload) {
             // Hapus data lama sebelum memulihkan, hanya untuk tabel yang memang
             // ada di cadangan. Urutan: child → parent agar FK tidak melanggar.
@@ -193,10 +228,13 @@ class Settings extends Component
             }
 
             foreach (($payload['information'] ?? []) as $row) {
-                Information::updateOrCreate(['id' => $row['id']], $this->pickFields($row, [
+                $attrs = $this->pickFields($row, [
                     'title', 'category', 'date_label', 'status', 'summary', 'description',
                     'action_label', 'action_url', 'banner', 'is_pinned', 'is_hidden',
-                ]));
+                ]);
+                $attrs['action_url'] = Url::external($attrs['action_url'] ?? null) ?? '';
+
+                Information::updateOrCreate(['id' => $row['id']], $attrs);
             }
 
             foreach (($payload['albums'] ?? []) as $row) {

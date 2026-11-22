@@ -14,6 +14,8 @@ function configureTrustedProxies(?string $value): void
         $_SERVER['TRUSTED_PROXIES'] = $value;
     }
 
+    config(['trustedproxy.proxies' => $value ?? '']);
+
     TrustProxies::flushState();
     app()->forgetInstance(HttpKernel::class);
     app(HttpKernel::class);
@@ -40,4 +42,10 @@ test('nilai * mempercayai semua proxy', function () {
 
 test('daftar alamat IP dipecah menjadi array', function () {
     expect(trustedProxiesFor('10.0.0.5, 10.0.0.6'))->toBe(['10.0.0.5', '10.0.0.6']);
+});
+
+test('proxy tepercaya dibaca dari config yang bisa di-cache', function () {
+    config(['trustedproxy.proxies' => '10.0.0.9']);
+
+    expect(App\Support\TrustedProxy::configured())->toBe(['10.0.0.9']);
 });

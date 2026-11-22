@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
 use App\Support\Media;
+use App\Support\Rules;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -46,7 +47,7 @@ class Gallery extends Component
             'title'       => ['required', 'string', 'max:120'],
             'date_label'  => ['nullable', 'string', 'max:40'],
             'category'    => ['required', 'in:'.implode(',', GalleryAlbum::CATEGORIES)],
-            'color'       => ['required', 'string', 'max:20'],
+            'color'       => Rules::color(true),
             'description' => ['nullable', 'string', 'max:400'],
             'is_pinned'   => ['boolean'],
             'photos'      => ['array', 'max:10'],

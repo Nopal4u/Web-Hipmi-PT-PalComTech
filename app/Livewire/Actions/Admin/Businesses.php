@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
 use App\Support\Media;
+use App\Support\Rules;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -52,7 +53,7 @@ class Businesses extends Component
         return [
             'name'          => ['required', 'string', 'max:100'],
             'category'      => ['required', 'in:'.implode(',', array_keys(Business::CATEGORIES))],
-            'color'         => ['required', 'string', 'max:20'],
+            'color'         => Rules::color(true),
             'founder'       => ['required', 'string', 'max:120'],
             'description'   => ['required', 'string', 'max:400'],
             'instagram'     => ['nullable', 'string', 'max:40'],

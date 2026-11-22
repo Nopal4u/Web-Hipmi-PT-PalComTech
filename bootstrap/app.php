@@ -11,15 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // config() belum tersedia saat callback ini dijalankan (kernel di-resolve
-        // lebih awal), jadi baca env langsung. Kosong = tidak percaya proxy.
-        $trustedProxies = trim((string) env('TRUSTED_PROXIES', ''));
+        // Baca lewat config() agar nilai tetap tersedia setelah config:cache.
+        $trustedProxies = \App\Support\TrustedProxy::configured();
 
-        if ($trustedProxies !== '') {
+        if ($trustedProxies !== null) {
             $middleware->trustProxies(
-                at: $trustedProxies === '*'
-                    ? '*'
-                    : array_values(array_filter(array_map('trim', explode(',', $trustedProxies)))),
+                at: $trustedProxies,
                 headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR,
             );
         }

@@ -6,6 +6,8 @@ use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Information;
 use App\Support\Media;
+use App\Support\Rules;
+use App\Support\Url;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -72,6 +74,7 @@ class Info extends Component
         $this->authorizeModule('info');
 
         $data = $this->validate();
+        $data['action_url'] = Url::external($data['action_url'] ?? null) ?? '';
 
         if ($this->bannerFile) {
             $data['banner'] = $this->bannerFile->store('banners', 'public');
@@ -245,35 +248,47 @@ class Info extends Component
             return;
         }
 
-        DB::transaction(function () use ($payload) {
+        $rows = [];
+
+        foreach ($payload as $index => $row) {
+            if (! is_array($row)) {
+                $this->addError('importFile', 'Informasi baris '.($index + 1).' bukan objek yang valid.');
+                $this->reset('importFile');
+
+                return;
+            }
+
+            $rows[] = [
+                'title'        => trim((string) ($row['title'] ?? $row['judul'] ?? '')),
+                'category'     => $row['category'] ?? $row['kategori'] ?? 'Pengumuman',
+                'date_label'   => (string) ($row['date_label'] ?? $row['tanggal'] ?? ''),
+                'status'       => $row['status'] ?? 'buka',
+                'summary'      => (string) ($row['summary'] ?? $row['ringkas'] ?? ''),
+                'description'  => (string) ($row['description'] ?? $row['deskripsi'] ?? ''),
+                'action_label' => (string) ($row['action_label'] ?? $row['labelAksi'] ?? 'Daftar Sekarang'),
+                'action_url'   => (string) ($row['action_url'] ?? $row['linkAksi'] ?? ''),
+                'banner'       => (string) ($row['banner'] ?? ''),
+                'is_pinned'    => (bool) ($row['is_pinned'] ?? $row['pin'] ?? false),
+                'is_hidden'    => (bool) ($row['is_hidden'] ?? $row['hide'] ?? false),
+            ];
+        }
+
+        $error = Rules::firstRowError($rows, Rules::informationRow(), 'Informasi');
+
+        if ($error !== null) {
+            $this->addError('importFile', $error);
+            $this->reset('importFile');
+
+            return;
+        }
+
+        DB::transaction(function () use ($rows) {
             Information::query()->delete();
 
-            foreach ($payload as $row) {
-                if (! is_array($row)) {
-                    continue;
-                }
+            foreach ($rows as $row) {
+                $row['action_url'] = Url::external($row['action_url']) ?? '';
 
-                $title = trim((string) ($row['title'] ?? $row['judul'] ?? ''));
-
-                if ($title === '') {
-                    continue;
-                }
-
-                Information::create([
-                    'title'        => $title,
-                    'category'     => in_array($row['category'] ?? $row['kategori'] ?? '', array_keys(Information::CATEGORIES), true)
-                        ? ($row['category'] ?? $row['kategori'])
-                        : array_key_first(Information::CATEGORIES),
-                    'date_label'   => (string) ($row['date_label'] ?? $row['tanggal'] ?? ''),
-                    'status'       => in_array($row['status'] ?? '', array_keys(Information::STATUSES), true) ? $row['status'] : 'buka',
-                    'summary'      => (string) ($row['summary'] ?? $row['ringkas'] ?? ''),
-                    'description'  => (string) ($row['description'] ?? $row['deskripsi'] ?? ''),
-                    'action_label' => (string) ($row['action_label'] ?? $row['labelAksi'] ?? 'Daftar Sekarang'),
-                    'action_url'   => (string) ($row['action_url'] ?? $row['linkAksi'] ?? ''),
-                    'banner'       => (string) ($row['banner'] ?? ''),
-                    'is_pinned'    => (bool) ($row['is_pinned'] ?? $row['pin'] ?? false),
-                    'is_hidden'    => (bool) ($row['is_hidden'] ?? $row['hide'] ?? false),
-                ]);
+                Information::create($row);
             }
         });
 

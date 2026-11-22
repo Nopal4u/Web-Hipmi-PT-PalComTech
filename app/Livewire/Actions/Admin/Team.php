@@ -7,8 +7,10 @@ use App\Models\AuditLog;
 use App\Models\Division;
 use App\Models\Member;
 use App\Support\Media;
+use App\Support\Rules;
 use App\Support\Url;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
@@ -54,11 +56,24 @@ class Team extends Component
 
     public $importFile = null;
 
+    /**
+     * Dinaikkan setiap "Muat ulang data" supaya container blok opsi tambahan
+     * (yang di sisi klien memakai wire:ignore) ikut dibangun ulang dari server.
+     */
+    public int $modsEpoch = 0;
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->canAccess('team'), 403);
 
         $this->loadPeople();
+    }
+
+    protected function rules(): array
+    {
+        return [
+            'photoUploads.*' => Rules::photo(),
+        ];
     }
 
     /** Muat seluruh pengurus dari basis data ke state form. */
@@ -208,7 +223,15 @@ class Team extends Component
             return;
         }
 
-        $path = $file->store('members', 'public');
+        $this->validateOnly('photoUploads.'.$id, null, [], [
+            'photoUploads.'.$id => 'foto pengurus',
+        ]);
+
+        $extension = $file->guessExtension();
+        $extension = in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) ? $extension : 'png';
+        $path = $file->storeAs('members', Str::random(40).'.'.$extension, 'public');
+
+        $oldPath = $member->photo;
 
         $member->update(['photo' => $path]);
         $this->people[$id]['photo'] = $path;
@@ -439,6 +462,15 @@ class Team extends Component
             return;
         }
 
+        $error = Rules::firstRowError($rows, Rules::memberRow(), 'Pengurus');
+
+        if ($error !== null) {
+            $this->addError('importFile', $error);
+            $this->reset('importFile');
+
+            return;
+        }
+
         $divisionByNumeral = Division::all()->keyBy('numeral');
 
         DB::transaction(function () use ($rows, $divisionByNumeral) {
@@ -496,6 +528,7 @@ class Team extends Component
     public function reloadData(): void
     {
         $this->reset('importFile');
+        $this->modsEpoch++;
         $this->loadPeople();
         session()->flash('status', 'Data pengurus dimuat ulang dari server.');
     }
