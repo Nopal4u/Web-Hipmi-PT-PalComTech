@@ -42,7 +42,9 @@
           <p style="margin-top:10px;font-size:14px;color:#475569">{{ $business->description }}</p>
 
           <div class="ua">
-            <a class="btn wa" target="_blank" rel="noopener noreferrer" href="{{ $business->waLink() }}">WhatsApp</a>
+            @if ($business->waLink())
+              <a class="btn wa" target="_blank" rel="noopener noreferrer" href="{{ $business->waLink() }}">WhatsApp</a>
+            @endif
             @if ($business->instagram)
               <a class="btn ig" target="_blank" rel="noopener noreferrer"
                  href="https://instagram.com/{{ ltrim($business->instagram, '@') }}">Instagram</a>

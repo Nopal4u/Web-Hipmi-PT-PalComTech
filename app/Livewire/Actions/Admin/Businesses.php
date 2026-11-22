@@ -56,7 +56,7 @@ class Businesses extends Component
             'founder'       => ['required', 'string', 'max:120'],
             'description'   => ['required', 'string', 'max:400'],
             'instagram'     => ['nullable', 'string', 'max:40'],
-            'whatsapp'      => ['required', 'string', 'min:10', 'max:20'],
+            'whatsapp'      => Rules::whatsapp(),
             'is_active'     => ['boolean'],
             'logo'          => ['nullable', 'image', 'max:2048'],
             'photos'        => ['array', 'max:5'],
@@ -68,11 +68,13 @@ class Businesses extends Component
     {
         $this->authorizeModule('businesses');
 
+        $digits = preg_replace('/\D/', '', $this->whatsapp);
+        $this->whatsapp = str_starts_with($digits, '62') ? '0'.substr($digits, 2) : $digits;
+
         $data = $this->validate();
         $uploads = $this->photos;
         unset($data['photos'], $data['logo']);
 
-        $data['whatsapp'] = preg_replace('/\D/', '', $data['whatsapp']);
         $data['instagram'] = ltrim((string) ($data['instagram'] ?? ''), '@');
 
         $editing = $this->editingId ? Business::findOrFail($this->editingId) : null;

@@ -56,20 +56,27 @@ class Business extends Model
     {
         $digits = preg_replace('/\D/', '', (string) $this->whatsapp);
 
-        if (str_starts_with($digits, '0')) {
-            return '62'.substr($digits, 1);
-        }
-        if (str_starts_with($digits, '8')) {
-            return '62'.$digits;
+        if (str_starts_with($digits, '62')) {
+            $digits = '0'.substr($digits, 2);
         }
 
-        return $digits;
+        if (! preg_match('/^0?8\d{8,12}$/', $digits)) {
+            return '';
+        }
+
+        return str_starts_with($digits, '0') ? '62'.substr($digits, 1) : '62'.$digits;
     }
 
     public function waLink(): string
     {
+        $number = $this->waNumber();
+
+        if ($number === '') {
+            return '';
+        }
+
         $text = 'Halo '.$this->name.', saya tertarik dengan produk/jasa Anda.';
 
-        return 'https://wa.me/'.$this->waNumber().'?text='.urlencode($text);
+        return 'https://wa.me/'.$number.'?text='.urlencode($text);
     }
 }
