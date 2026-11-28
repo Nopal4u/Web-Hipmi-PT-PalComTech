@@ -31,7 +31,15 @@ class Registrations extends Component
         abort_unless(array_key_exists($status, Registration::STATUSES), 422);
 
         $registration = Registration::findOrFail($id);
-        $registration->update(['status' => $status]);
+
+        if (Registration::whereKey($id)
+            ->where('status', $registration->status)
+            ->where('status', '!=', $status)
+            ->update(['status' => $status]) !== 1) {
+            return;
+        }
+
+        $registration->refresh();
 
         AuditLog::record('UPDATE', 'PENDAFTARAN', 'mengubah status pendaftar '.$registration->name.' → '.$registration->statusLabel());
         session()->flash('status', 'Status pendaftar diperbarui.');

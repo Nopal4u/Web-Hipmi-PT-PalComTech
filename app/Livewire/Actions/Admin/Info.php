@@ -187,16 +187,24 @@ class Info extends Component
         $this->authorizeModule('info');
 
         $info = Information::findOrFail($id);
+        $currentStatus = $info->status;
 
-        if ($info->status === 'tutup') {
+        if ($currentStatus === 'tutup') {
             $restore = $info->previous_status && isset(Information::STATUSES[$info->previous_status])
                 ? $info->previous_status
                 : 'buka';
 
-            $info->update(['status' => $restore, 'previous_status' => null]);
+            $attrs = ['status' => $restore, 'previous_status' => null];
         } else {
-            $info->update(['status' => 'tutup', 'previous_status' => $info->status]);
+            $attrs = ['status' => 'tutup', 'previous_status' => $currentStatus];
         }
+
+        // Update bersyarat: klik kedua dari state basi tidak boleh menimpa atau mencatat log lagi.
+        if (Information::whereKey($id)->where('status', $currentStatus)->update($attrs) !== 1) {
+            return;
+        }
+
+        $info->refresh();
 
         AuditLog::record('UPDATE', 'PENGUMUMAN', ($info->status === 'tutup' ? 'menutup' : 'mengaktifkan').' informasi: '.$info->title);
         session()->flash('status', $info->status === 'tutup' ? 'Informasi ditutup.' : 'Informasi diaktifkan kembali.');

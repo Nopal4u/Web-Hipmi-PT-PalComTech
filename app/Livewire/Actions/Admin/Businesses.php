@@ -148,7 +148,14 @@ class Businesses extends Component
         $this->authorizeModule('businesses');
 
         $business = Business::findOrFail($id);
-        $business->update(['is_active' => ! $business->is_active]);
+
+        if (Business::whereKey($id)
+            ->where('is_active', $business->is_active)
+            ->update(['is_active' => ! $business->is_active]) !== 1) {
+            return;
+        }
+
+        $business->refresh();
         AuditLog::record('UPDATE', 'UMKM', ($business->is_active ? 'mengaktifkan' : 'menonaktifkan').' usaha: '.$business->name);
         session()->flash('status', 'Status tampil usaha diperbarui.');
     }

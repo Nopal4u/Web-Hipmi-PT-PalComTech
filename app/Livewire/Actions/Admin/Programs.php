@@ -92,7 +92,11 @@ class Programs extends Component
         $index = array_search($program->status, $order, true);
         $next = $order[($index === false ? 0 : $index + 1) % count($order)];
 
-        $program->update(['status' => $next]);
+        if (Program::whereKey($id)->where('status', $program->status)->update(['status' => $next]) !== 1) {
+            return;
+        }
+
+        $program->refresh();
         AuditLog::record('UPDATE', 'PROKER', 'mengubah status program: '.$program->title.' → '.$program->statusLabel());
         session()->flash('status', 'Status program diperbarui.');
     }

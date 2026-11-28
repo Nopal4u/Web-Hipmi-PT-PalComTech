@@ -9,6 +9,7 @@ use App\Models\Member;
 use App\Support\Media;
 use App\Support\Rules;
 use App\Support\Url;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -362,16 +363,28 @@ class Team extends Component
 
         $division = Division::findOrFail($divisionId);
 
-        $sort = (int) Member::where('division_id', $divisionId)->max('sort_order');
+        $lock = Cache::lock('team.add-member.'.$divisionId, 10);
 
-        Member::create([
-            'division_id'  => $divisionId,
-            'group'        => 'division',
-            'name'         => 'Anggota Baru',
-            'position'     => 'Anggota',
-            'profile_type' => 'mahasiswa',
-            'sort_order'   => $sort + 1,
-        ]);
+        if (! $lock->get()) {
+            $this->addError('teamLock', 'Sedang diproses admin lain, coba lagi sebentar.');
+
+            return;
+        }
+
+        try {
+            $sort = (int) Member::where('division_id', $divisionId)->max('sort_order');
+
+            Member::create([
+                'division_id'  => $divisionId,
+                'group'        => 'division',
+                'name'         => 'Anggota Baru',
+                'position'     => 'Anggota',
+                'profile_type' => 'mahasiswa',
+                'sort_order'   => $sort + 1,
+            ]);
+        } finally {
+            $lock->release();
+        }
 
         $this->loadPeople();
         $this->touch();
@@ -382,17 +395,29 @@ class Team extends Component
     {
         $this->authorizeModule('team');
 
-        if (Member::where('group', 'dosen')->exists()) {
+        $lock = Cache::lock('team.add-dosen', 10);
+
+        if (! $lock->get()) {
+            $this->addError('teamLock', 'Sedang diproses admin lain, coba lagi sebentar.');
+
             return;
         }
 
-        Member::create([
-            'group'        => 'dosen',
-            'name'         => 'Dosen Pembimbing',
-            'position'     => 'Dosen Pembimbing',
-            'profile_type' => 'dosen',
-            'sort_order'   => 0,
-        ]);
+        try {
+            if (Member::where('group', 'dosen')->exists()) {
+                return;
+            }
+
+            Member::create([
+                'group'        => 'dosen',
+                'name'         => 'Dosen Pembimbing',
+                'position'     => 'Dosen Pembimbing',
+                'profile_type' => 'dosen',
+                'sort_order'   => 0,
+            ]);
+        } finally {
+            $lock->release();
+        }
 
         $this->loadPeople();
         $this->touch();

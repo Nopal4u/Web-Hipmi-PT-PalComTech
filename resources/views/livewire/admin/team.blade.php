@@ -184,5 +184,9 @@
       </div>
     </details>
   @endforeach
+
+  @error('teamLock')
+    <div class="adm-bar" style="border-color:#FECACA;background:#FEF2F2;color:#B91C1C;font-weight:600;font-size:13px;margin-bottom:10px">{{ $message }}</div>
+  @enderror
 </div>
 </div>
