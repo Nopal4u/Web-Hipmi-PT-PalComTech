@@ -50,7 +50,11 @@ class Submissions extends Component
             return;
         }
 
-        $this->publishSubmission($submission);
+        if (! $this->publishSubmission($submission)) {
+            session()->flash('status', 'Pengajuan sudah diproses request lain atau ditolak.');
+
+            return;
+        }
 
         AuditLog::record('APPROVE', 'PENGAJUAN', 'menyetujui pengajuan usaha: '.$submission->brand);
         session()->flash('status', 'Pengajuan disetujui dan usaha sudah tampil di katalog.');
@@ -182,13 +186,15 @@ class Submissions extends Component
         AuditLog::record('UPDATE', 'PENGAJUAN', 'memperbarui pengajuan usaha: '.$submission->brand);
 
         if ($publish || $wasApproved) {
-            $this->publishSubmission($submission);
+            $published = $this->publishSubmission($submission, true);
 
             session()->flash(
                 'status',
-                $wasApproved
-                    ? 'Pengajuan diperbarui dan katalog UMKM ikut diperbarui.'
-                    : 'Pengajuan disimpan dan dipublikasikan ke katalog.'
+                ! $published
+                    ? 'Perubahan pengajuan disimpan, tetapi katalog tidak diperbarui karena status pengajuan berubah.'
+                    : ($wasApproved
+                        ? 'Pengajuan diperbarui dan katalog UMKM ikut diperbarui.'
+                        : 'Pengajuan disimpan dan dipublikasikan ke katalog.')
             );
         } else {
             session()->flash('status', 'Perubahan pengajuan disimpan.');
@@ -199,12 +205,28 @@ class Submissions extends Component
 
     /**
      * Salin seluruh data pengajuan (termasuk foto) ke katalog UMKM publik.
+     *
+     * Klaim status terjadi di dalam transaksi, sebelum data katalog ditulis.
+     * lockForUpdate() hanya efektif di MySQL; update bersyarat di bawah tetap
+     * menjaga klaim tetap tunggal di SQLite.
      */
-    protected function publishSubmission(BusinessSubmission $submission): void
+    protected function publishSubmission(BusinessSubmission $submission, bool $allowApproved = false): bool
     {
-        DB::transaction(function () use ($submission) {
+        return DB::transaction(function () use ($submission, $allowApproved) {
             // Baca ulang dengan kunci agar dua approve konkuren tidak membuat dua usaha.
             $current = BusinessSubmission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
+
+            if ($current->status === 'disetujui') {
+                if (! $allowApproved || ! $current->business_id) {
+                    return false;
+                }
+            } elseif (BusinessSubmission::whereKey($current->id)
+                ->where('status', 'menunggu')
+                ->update(['status' => 'disetujui']) !== 1) {
+                // Status sudah diambil request lain (atau sudah ditolak).
+                return false;
+            }
+
             $meta = Business::CATEGORIES[$current->category] ?? null;
 
             $data = [
@@ -238,7 +260,15 @@ class Submissions extends Component
                 ]);
             }
 
-            $current->update(['status' => 'disetujui', 'business_id' => $business->id]);
+            // Tautkan hanya jika status masih milik transaksi ini. Di SQLite
+            // (tanpa row lock) reject yang menyela akan membatalkan penulisan.
+            if (BusinessSubmission::whereKey($current->id)
+                ->where('status', 'disetujui')
+                ->update(['business_id' => $business->id]) !== 1) {
+                throw new \RuntimeException('Status pengajuan berubah saat dipublikasikan.');
+            }
+
+            return true;
         });
     }
 
