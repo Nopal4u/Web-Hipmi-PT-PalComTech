@@ -9,23 +9,21 @@ use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 
 test('form pendaftaran membatasi tiga submit berhasil dan percobaan gagal tidak menghabiskan jatah', function () {
-    $component = Livewire::test(Join::class);
+    $form = fn () => Livewire::test(Join::class);
 
-    $component->set('name', 'Salah')
+    $form()->set('name', 'Salah')
         ->set('whatsapp', '123')
         ->call('submitRegistration')
-        ->assertHasErrors('whatsapp')
-        ->call('resetForm');
+        ->assertHasErrors('whatsapp');
 
     for ($i = 1; $i <= 3; $i++) {
-        $component->set('name', 'Pendaftar '.$i)
+        $form()->set('name', 'Pendaftar '.$i)
             ->set('whatsapp', '08123456789')
             ->call('submitRegistration')
-            ->assertHasNoErrors()
-            ->call('resetForm');
+            ->assertHasNoErrors();
     }
 
-    $component->set('name', 'Pendaftar Keempat')
+    $form()->set('name', 'Pendaftar Keempat')
         ->set('whatsapp', '08123456789')
         ->call('submitRegistration')
         ->assertHasErrors('name');
@@ -34,7 +32,7 @@ test('form pendaftaran membatasi tiga submit berhasil dan percobaan gagal tidak 
 });
 
 test('form pengajuan usaha membatasi tiga submit berhasil dan percobaan gagal tidak menghabiskan jatah', function () {
-    $component = Livewire::test(Businesses::class);
+    $form = fn () => Livewire::test(Businesses::class);
 
     $fill = function ($component, string $brand, string $whatsapp) {
         return $component->set('founder', 'Pendiri')
@@ -47,19 +45,17 @@ test('form pengajuan usaha membatasi tiga submit berhasil dan percobaan gagal ti
             ->set('whatsapp', $whatsapp);
     };
 
-    $fill($component, 'Salah', '123')
+    $fill($form(), 'Salah', '123')
         ->call('submitBusiness')
-        ->assertHasErrors('whatsapp')
-        ->call('resetSubmission');
+        ->assertHasErrors('whatsapp');
 
     for ($i = 1; $i <= 3; $i++) {
-        $fill($component, 'Usaha '.$i, '08123456789')
+        $fill($form(), 'Usaha '.$i, '08123456789')
             ->call('submitBusiness')
-            ->assertHasNoErrors()
-            ->call('resetSubmission');
+            ->assertHasNoErrors();
     }
 
-    $fill($component, 'Usaha Keempat', '08123456789')
+    $fill($form(), 'Usaha Keempat', '08123456789')
         ->call('submitBusiness')
         ->assertHasErrors('brand');
 
