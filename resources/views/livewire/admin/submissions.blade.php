@@ -21,6 +21,10 @@
       </button>
     </div>
 
+    @error('review')
+      <div class="adm-bar" style="border-color:#FECACA;background:#FEF2F2;color:#B91C1C;font-weight:600;font-size:13px;margin-bottom:12px">{{ $message }}</div>
+    @enderror
+
     <div class="adm-fs">
       <label class="adm-lb">Deskripsi usaha &amp; produk unggulan *
         <textarea wire:model="reviewDescription" rows="5" maxlength="400"></textarea>

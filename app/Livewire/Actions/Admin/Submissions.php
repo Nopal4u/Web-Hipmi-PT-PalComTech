@@ -11,10 +11,11 @@ use App\Support\Media;
 use App\Support\Rules;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-
 use Livewire\WithPagination;
+
 #[Layout('layouts.admin')]
 class Submissions extends Component
 {
@@ -22,12 +23,16 @@ class Submissions extends Component
 
     use WithFileUploads;
 
-    public string $search = '';
     use WithPagination;
 
+    public string $search = '';
     public string $statusFilter = 'semua';
 
     public ?int $reviewingId = null;
+
+    #[Locked]
+    public ?string $reviewVersion = null;
+
     public string $reviewDescription = '';
 
     /** @var array<int, string> */
@@ -121,12 +126,14 @@ class Submissions extends Component
         $this->reviewDescription = (string) $submission->description;
         $this->reviewPhotos = array_values($submission->photos ?? []);
         $this->newPhotos = [];
-        $this->resetValidation();
+        $this->reviewVersion = (string) $submission->updated_at->toDateTimeString();
+        $this->resetErrorBag();
     }
 
     public function cancelReview(): void
     {
         $this->reset(['reviewingId', 'reviewDescription', 'reviewPhotos', 'newPhotos']);
+        $this->reviewVersion = null;
         $this->resetValidation();
     }
 
@@ -161,28 +168,56 @@ class Submissions extends Component
         $submission = BusinessSubmission::findOrFail($this->reviewingId);
         $wasApproved = $submission->status === 'disetujui';
         $original = array_values($submission->photos ?? []);
+        $originalDescription = $submission->description;
+        $originalUpdatedAt = $submission->updated_at;
 
-        [$photos] = Media::transactionWithFiles(function (array &$newPaths) use ($submission) {
-            $photos = array_values($this->reviewPhotos);
+        try {
+            [$photos] = Media::transactionWithFiles(function (array &$newPaths) use ($submission, $original, $originalDescription, $originalUpdatedAt) {
+                $photos = array_values($this->reviewPhotos);
 
-            foreach ($this->newPhotos as $upload) {
-                if (count($photos) >= 5) {
-                    break;
+                foreach ($this->newPhotos as $upload) {
+                    if (count($photos) >= 5) {
+                        break;
+                    }
+
+                    $path = $upload->store('submissions', 'public');
+                    $newPaths[] = $path;
+                    $photos[] = $path;
                 }
 
-                $path = $upload->store('submissions', 'public');
-                $newPaths[] = $path;
-                $photos[] = $path;
-            }
+                $photos = array_slice($photos, 0, 5);
+                $current = BusinessSubmission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
-            $photos = array_slice($photos, 0, 5);
-            $submission->update([
-                'description' => trim($this->reviewDescription),
-                'photos'      => $photos,
-            ]);
+                if ($this->reviewVersion !== null && $current->updated_at->toDateTimeString() !== $this->reviewVersion) {
+                    throw new \RuntimeException('Pengajuan berubah saat review disimpan.');
+                }
 
-            return [$photos];
-        });
+                if ($current->description !== $originalDescription
+                    || array_values($current->photos ?? []) !== $original
+                    || $current->updated_at->toDateTimeString() !== $originalUpdatedAt->toDateTimeString()) {
+                    throw new \RuntimeException('Pengajuan berubah saat review disimpan.');
+                }
+
+                // Pagar utama: update hanya jika baris masih sama seperti saat dibaca.
+                $claimed = BusinessSubmission::whereKey($submission->id)
+                    ->where('updated_at', $originalUpdatedAt)
+                    ->where('description', $originalDescription)
+                    ->update([
+                        'description' => trim($this->reviewDescription),
+                        'photos'      => $photos,
+                    ]);
+
+                if ($claimed !== 1) {
+                    throw new \RuntimeException('Pengajuan berubah saat review disimpan.');
+                }
+
+                return [$photos];
+            });
+        } catch (\RuntimeException $e) {
+            $this->addError('review', 'Pengajuan ini sudah diubah admin lain. Tutup lalu buka ulang review sebelum menyimpan.');
+
+            return;
+        }
 
         Media::delete(array_diff($original, $photos), Media::referencedBusinessPaths());
 
