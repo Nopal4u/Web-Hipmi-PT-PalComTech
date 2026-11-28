@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 #[Layout('layouts.admin')]
 class Info extends Component
@@ -19,6 +20,8 @@ class Info extends Component
     use AuthorizesModule;
 
     use WithFileUploads;
+
+    use WithPagination;
 
     public ?int $editingId = null;
 

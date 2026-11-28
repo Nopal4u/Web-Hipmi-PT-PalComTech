@@ -7,11 +7,14 @@ use App\Models\AuditLog;
 use App\Models\Registration;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.admin')]
 class Registrations extends Component
 {
     use AuthorizesModule;
+
+    use WithPagination;
 
     public string $search = '';
     public string $statusFilter = 'semua';
