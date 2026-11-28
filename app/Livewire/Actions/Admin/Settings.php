@@ -254,6 +254,7 @@ class Settings extends Component
                     ['id' => $row['id']],
                     $this->pickFields($row, ['numeral', 'name', 'short_name', 'color', 'icon', 'focus', 'learning', 'leader_name', 'sort_order'])
                 );
+                $this->restoreTimestamps($division, $row);
 
                 $divisionMap[$row['id']] = $division->id;
             }
@@ -268,7 +269,8 @@ class Settings extends Component
                     ? ($divisionMap[$row['division_id']] ?? null)
                     : null;
 
-                Member::updateOrCreate(['id' => $row['id']], $attrs);
+                $member = Member::updateOrCreate(['id' => $row['id']], $attrs);
+                $this->restoreTimestamps($member, $row);
             }
 
             foreach (($payload['programs'] ?? []) as $row) {
@@ -281,7 +283,8 @@ class Settings extends Component
                 $attrs = $this->pickFields($row, ['title', 'description', 'schedule', 'audience', 'status', 'sort_order']);
                 $attrs['division_id'] = $divisionId;
 
-                Program::updateOrCreate(['id' => $row['id']], $attrs);
+                $program = Program::updateOrCreate(['id' => $row['id']], $attrs);
+                $this->restoreTimestamps($program, $row);
             }
 
             foreach (($payload['information'] ?? []) as $row) {
@@ -291,22 +294,25 @@ class Settings extends Component
                 ]);
                 $attrs['action_url'] = Url::external($attrs['action_url'] ?? null) ?? '';
 
-                Information::updateOrCreate(['id' => $row['id']], $attrs);
+                $information = Information::updateOrCreate(['id' => $row['id']], $attrs);
+                $this->restoreTimestamps($information, $row);
             }
 
             foreach (($payload['albums'] ?? []) as $row) {
                 $album = GalleryAlbum::updateOrCreate(['id' => $row['id']], $this->pickFields($row, [
                     'title', 'date_label', 'category', 'color', 'description', 'is_pinned', 'sort_order',
                 ]));
+                $this->restoreTimestamps($album, $row);
 
                 $album->photos()->delete();
 
                 foreach (($row['photos'] ?? []) as $index => $photo) {
-                    GalleryPhoto::create([
+                    $albumPhoto = GalleryPhoto::create([
                         'gallery_album_id' => $album->id,
                         'path'             => $photo['path'],
                         'sort_order'       => $photo['sort_order'] ?? $index,
                     ]);
+                    $this->restoreTimestamps($albumPhoto, $photo);
                 }
             }
 
@@ -317,17 +323,19 @@ class Settings extends Component
                     'name', 'category', 'color', 'founder', 'description',
                     'instagram', 'whatsapp', 'logo', 'is_active', 'sort_order',
                 ]));
+                $this->restoreTimestamps($business, $row);
 
                 $businessMap[$row['id']] = $business->id;
 
                 $business->photos()->delete();
 
                 foreach (($row['photos'] ?? []) as $index => $photo) {
-                    BusinessPhoto::create([
+                    $businessPhoto = BusinessPhoto::create([
                         'business_id' => $business->id,
                         'path'        => $photo['path'],
                         'sort_order'  => $photo['sort_order'] ?? $index,
                     ]);
+                    $this->restoreTimestamps($businessPhoto, $photo);
                 }
             }
 
@@ -340,13 +348,15 @@ class Settings extends Component
                     ? ($businessMap[$row['business_id']] ?? null)
                     : null;
 
-                BusinessSubmission::updateOrCreate(['id' => $row['id']], $attrs);
+                $submission = BusinessSubmission::updateOrCreate(['id' => $row['id']], $attrs);
+                $this->restoreTimestamps($submission, $row);
             }
 
             foreach (($payload['registrations'] ?? []) as $row) {
-                Registration::updateOrCreate(['id' => $row['id']], $this->pickFields($row, [
+                $registration = Registration::updateOrCreate(['id' => $row['id']], $this->pickFields($row, [
                     'name', 'study_program', 'whatsapp', 'motivation', 'status',
                 ]));
+                $this->restoreTimestamps($registration, $row);
             }
         });
 
@@ -368,6 +378,20 @@ class Settings extends Component
     protected function pickFields(array $row, array $keys): array
     {
         return array_intersect_key($row, array_flip($keys));
+    }
+
+    /** Kembalikan waktu asli dari cadangan tanpa ikut mengubah updated_at. */
+    protected function restoreTimestamps($model, array $row): void
+    {
+        $timestamps = array_intersect_key($row, array_flip(['created_at', 'updated_at']));
+
+        if ($timestamps === []) {
+            return;
+        }
+
+        $model->timestamps = false;
+        $model->forceFill($timestamps)->save();
+        $model->timestamps = true;
     }
 
     protected function touch(): void
