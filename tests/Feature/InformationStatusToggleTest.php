@@ -1,8 +1,10 @@
 <?php
 
 use App\Livewire\Admin\Info;
+use App\Livewire\Admin\Settings;
 use App\Models\Information;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 
 function informationWithStatus(string $status): Information
@@ -49,4 +51,74 @@ test('status tutup disimpan sebagai sebelumnya', function () {
 
     expect($info->fresh()->status)->toBe('tutup')
         ->and($info->fresh()->previous_status)->toBe('segera');
+});
+
+test('ekspor lalu impor informasi mempertahankan previous_status saat toggle', function () {
+    $this->actingAs($this->admin);
+
+    $info = informationWithStatus('segera');
+
+    Livewire::actingAs($this->admin)->test(Info::class)
+        ->call('toggleStatus', $info->id);
+
+    $response = (new Info)->export();
+
+    ob_start();
+    $response->sendContent();
+    $json = ob_get_clean();
+
+    $payload = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+    expect($payload[0])->toHaveKey('previous_status')
+        ->and($payload[0]['previous_status'])->toBe('segera');
+
+    Information::query()->delete();
+
+    Livewire::actingAs($this->admin)->test(Info::class)
+        ->set('importFile', UploadedFile::fake()->createWithContent('informasi.json', $json))
+        ->assertHasNoErrors();
+
+    $restored = Information::firstOrFail();
+
+    expect($restored->status)->toBe('tutup')
+        ->and($restored->previous_status)->toBe('segera');
+
+    Livewire::actingAs($this->admin)->test(Info::class)
+        ->call('toggleStatus', $restored->id);
+
+    expect($restored->fresh()->status)->toBe('segera');
+});
+
+test('cadangan pengaturan memulihkan previous_status informasi', function () {
+    $this->actingAs($this->admin);
+
+    $info = informationWithStatus('segera');
+
+    Livewire::actingAs($this->admin)->test(Info::class)
+        ->call('toggleStatus', $info->id);
+
+    $response = (new Settings)->export();
+
+    ob_start();
+    $response->sendContent();
+    $json = ob_get_clean();
+
+    $payload = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+    expect($payload['information'][0]['previous_status'])->toBe('segera');
+
+    Information::query()->delete();
+
+    Livewire::actingAs($this->admin)->test(Settings::class)
+        ->set('backupFile', UploadedFile::fake()->createWithContent('backup.json', $json))
+        ->assertHasNoErrors();
+
+    $restored = Information::firstOrFail();
+
+    expect($restored->previous_status)->toBe('segera');
+
+    Livewire::actingAs($this->admin)->test(Info::class)
+        ->call('toggleStatus', $restored->id);
+
+    expect($restored->fresh()->status)->toBe('segera');
 });

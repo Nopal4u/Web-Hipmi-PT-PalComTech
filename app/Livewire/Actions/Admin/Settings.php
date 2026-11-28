@@ -286,7 +286,7 @@ class Settings extends Component
 
             foreach (($payload['information'] ?? []) as $row) {
                 $attrs = $this->pickFields($row, [
-                    'title', 'category', 'date_label', 'status', 'summary', 'description',
+                    'title', 'category', 'date_label', 'status', 'previous_status', 'summary', 'description',
                     'action_label', 'action_url', 'banner', 'is_pinned', 'is_hidden',
                 ]);
                 $attrs['action_url'] = Url::external($attrs['action_url'] ?? null) ?? '';

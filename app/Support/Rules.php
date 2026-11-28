@@ -129,6 +129,7 @@ final class Rules
             'category'     => ['nullable', 'in:'.implode(',', array_keys(Information::CATEGORIES))],
             'date_label'   => ['nullable', 'string', 'max:80'],
             'status'       => ['nullable', 'in:'.implode(',', array_keys(Information::STATUSES))],
+            'previous_status' => ['nullable', 'in:'.implode(',', array_keys(Information::STATUSES))],
             'summary'      => ['nullable', 'string', 'max:400'],
             'description'  => ['nullable', 'string'],
             'action_label' => ['nullable', 'string', 'max:40'],
