@@ -107,3 +107,57 @@ test('impor cadangan dua kali tidak menggandakan data dan tidak menghapus tabel 
         ->and(Registration::first()->name)->toBe('Pendaftar Lama')
         ->and(User::whereKey($user->id)->exists())->toBeTrue();
 });
+
+test('business_id ganda di cadangan ditolak sebelum data diubah', function () {
+    $user = User::factory()->create([
+        'role'                 => 'super_admin',
+        'is_active'            => true,
+        'must_change_password' => false,
+    ]);
+
+    Division::create(['numeral' => 'I', 'name' => 'Divisi Lama', 'short_name' => 'Lama']);
+    Information::create(['title' => 'Informasi Lama', 'category' => 'Pengumuman']);
+    $oldBusiness = Business::create(['name' => 'Usaha Lama']);
+    BusinessSubmission::create([
+        'brand' => 'Brand Lama', 'category' => 'F&B', 'description' => 'Lama',
+        'founder' => 'Pendiri', 'study_program' => 'TI', 'year' => '2026',
+        'nim' => '123', 'whatsapp' => '08123456789', 'business_id' => $oldBusiness->id,
+    ]);
+
+    $submission = fn (int $id) => [
+        'id' => $id, 'brand' => 'Brand '.$id, 'category' => 'F&B',
+        'description' => 'Cadangan', 'founder' => 'Pendiri',
+        'study_program' => 'TI', 'year' => '2026', 'nim' => '123',
+        'whatsapp' => '08123456789', 'status' => 'menunggu',
+        'business_id' => 7001, 'photos' => [],
+    ];
+
+    $payload = [
+        'versi' => 1,
+        'settings' => [],
+        'information' => [[
+            'id' => 7001, 'title' => 'Informasi Cadangan', 'status' => 'buka',
+        ]],
+        'businesses' => [[
+            'id' => 7001, 'name' => 'Usaha Cadangan', 'photos' => [],
+        ]],
+        'submissions' => [$submission(7001), $submission(7002)],
+    ];
+
+    $component = Livewire::actingAs($user)->test(Settings::class)
+        ->set('backupFile', UploadedFile::fake()->createWithContent(
+            'backup.json',
+            json_encode($payload, JSON_THROW_ON_ERROR)
+        ))
+        ->assertHasErrors('backupFile');
+
+    $message = $component->errors()->get('backupFile')[0];
+
+    expect($message)->toContain('business_id')
+        ->and($message)->toContain('7001')
+        ->and(Division::first()->name)->toBe('Divisi Lama')
+        ->and(Information::first()->title)->toBe('Informasi Lama')
+        ->and(Business::first()->name)->toBe('Usaha Lama')
+        ->and(BusinessSubmission::count())->toBe(1)
+        ->and(BusinessSubmission::first()->brand)->toBe('Brand Lama');
+});

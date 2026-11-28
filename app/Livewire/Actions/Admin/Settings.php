@@ -181,6 +181,26 @@ class Settings extends Component
             }
         }
 
+        // Index unik business_id baru akan menolak baris kedua di tengah
+        // transaksi (500). Tolak lebih awal supaya data lama tetap utuh.
+        $duplicateBusinessIds = collect($payload['submissions'] ?? [])
+            ->pluck('business_id')
+            ->filter(fn ($id) => $id !== null && $id !== '')
+            ->map(fn ($id) => (int) $id)
+            ->duplicates()
+            ->unique()
+            ->values();
+
+        if ($duplicateBusinessIds->isNotEmpty()) {
+            $this->addError(
+                'backupFile',
+                'business_id ganda di file cadangan: '.$duplicateBusinessIds->implode(', ').'. Perbaiki cadangan sebelum mengimpor.'
+            );
+            $this->reset('backupFile');
+
+            return;
+        }
+
         DB::transaction(function () use ($payload) {
             // Hapus data lama sebelum memulihkan, hanya untuk tabel yang memang
             // ada di cadangan. Urutan: child → parent agar FK tidak melanggar.
