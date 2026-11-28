@@ -22,12 +22,12 @@ Buka `http://127.0.0.1:8000`.
 
 ### Password akun_admin saat `db:seed`
 
-Seeder membuat akun admin dengan password sebagai berikut:
+Seeder hanya membuat akun admin yang belum ada; akun yang sudah ada tidak diubah (password, peran, status aktif, dan `must_change_password` tetap dipertahankan). Password untuk akun baru ditentukan sebagai berikut:
 
-- Jika `SEED_ADMIN_PASSWORD` diisi di `.env`, password tersebut dipakai apa adanya.
-- Jika dikosongkan, seeder membuat password acak dan **menampilkannya di terminal saat seed berjalan**. Catat password ini; tidak disimpan di tempat lain.
+- Jika `SEED_ADMIN_PASSWORD` diisi di `.env` sebelum `config:cache`, password tersebut dipakai apa adanya.
+- Jika dikosongkan, seeder membuat password acak dan **menampilkannya di terminal hanya saat akun baru dibuat**. Catat password ini; tidak disimpan di tempat lain.
 
-Semua akun hasil seed memakai `must_change_password = true`, sehingga pemilik akun wajib mengganti password setelah login pertama.
+Akun baru hasil seed memakai `must_change_password = true`, sehingga pemilik akun wajib mengganti password setelah login pertama.
 
 ### Database lama (sudah pernah diisi sebelum perbaikan keamanan)
 
@@ -55,6 +55,8 @@ php artisan route:cache
 php artisan view:cache
 ```
 
+Nilai `SEED_ADMIN_PASSWORD`, `SITE_WHATSAPP`, dan `SITE_EMAIL` didefinisikan di `config/hipmi.php` dan dibaca seeder lewat `config('hipmi.seed.*')`, sehingga diisi di `.env` **sebelum** `php artisan config:cache` (atau jalankan `db:seed` sebelum config di-cache). Setelah cache config aktif, perubahan `.env` tidak terbaca sampai cache dibuat ulang.
+
 Jangan lupa jalankan `hipmi:reset-default-passwords` sekali pada database produksi yang sudah ada (lihat bagian sebelumnya).
 
 ### Cadangan data
@@ -77,7 +79,7 @@ SITE_EMAIL=              # email organisasi
 TRUSTED_PROXIES=         # kosongkan jika tidak ada proxy/load balancer
 ```
 
-`SITE_WHATSAPP` dan `SITE_EMAIL` ditulis ke tabel `settings` saat `db:seed` dan dipakai sebagai kontak publik. Jika dikosongkan, tautan kontak yang bersangkutan tidak ditampilkan.
+`SITE_WHATSAPP` dan `SITE_EMAIL` ditulis ke tabel `settings` saat `db:seed` (dibaca dari config yang dibekukan saat `config:cache`) dan dipakai sebagai kontak publik. Jika dikosongkan, tautan kontak yang bersangkutan tidak ditampilkan.
 
 ### Trusted proxy
 

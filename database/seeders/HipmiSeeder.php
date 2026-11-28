@@ -266,9 +266,9 @@ class HipmiSeeder extends Seeder
         ]);
 
         /* ------------------------------------------------------------------
-         |  AKUN ADMIN (password awal dari env atau acak saat seeding)
+         |  AKUN ADMIN (password awal dari config atau acak saat seeding)
          * ------------------------------------------------------------------ */
-        $seedPassword = env('SEED_ADMIN_PASSWORD') ?: Str::password(16);
+        $seedPassword = config('hipmi.seed.admin_password') ?: Str::password(16);
 
         $users = [
             ['Super Admin HIPMI', 'super_admin', 'super@hipmi.local', 'Ketua Umum', 'super_admin'],
@@ -278,7 +278,7 @@ class HipmiSeeder extends Seeder
         ];
 
         foreach ($users as [$name, $username, $email, $division, $role]) {
-            User::updateOrCreate(
+            $user = User::firstOrCreate(
                 ['email' => $email],
                 [
                     'name' => $name,
@@ -291,7 +291,9 @@ class HipmiSeeder extends Seeder
                 ]
             );
 
-            $this->command?->info($username.' : '.$seedPassword);
+            if ($user->wasRecentlyCreated) {
+                $this->command?->info($username.' : '.$seedPassword);
+            }
         }
 
         /* ------------------------------------------------------------------
@@ -300,8 +302,8 @@ class HipmiSeeder extends Seeder
         $settings = [
             'site_name' => 'HIPMI PT PalComTech',
             'site_tagline' => 'Hub Wirausaha Muda ITB PalComTech',
-            'whatsapp' => env('SITE_WHATSAPP', ''),
-            'email' => env('SITE_EMAIL', ''),
+            'whatsapp' => config('hipmi.seed.whatsapp', ''),
+            'email' => config('hipmi.seed.email', ''),
             'instagram' => 'hipmipt.itbpct',
             'secretariat' => 'Sekretariat HIPMI PT · ITB PalComTech',
             'ticker' => json_encode([
