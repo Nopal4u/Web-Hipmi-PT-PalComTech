@@ -6,11 +6,13 @@ use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.admin')]
 class Audit extends Component
 {
     use AuthorizesModule;
+    use WithPagination;
 
     public string $search = '';
     public string $actionFilter = 'semua';
