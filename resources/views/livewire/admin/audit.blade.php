@@ -38,7 +38,7 @@
   <table class="adm-tb">
     <thead>
       <tr>
-        <th>Waktu</th>
+        <th>Waktu (WIB)</th>
         <th>Aktor</th>
         <th>Aksi</th>
         <th>Modul</th>
@@ -55,7 +55,7 @@
           };
         @endphp
         <tr>
-          <td class="mono">{{ $log->created_at?->format('d M Y H:i') }}</td>
+          <td class="mono">{{ $log->created_at?->copy()->timezone(config('app.display_timezone'))->format('d M Y H:i') }}</td>
           <td><b>{{ $log->actor }}</b></td>
           <td><span class="adm-pill" style="--c:{{ $actionColor }}">{{ $log->action }}</span></td>
           <td class="mono">{{ $log->module }}</td>

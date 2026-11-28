@@ -34,11 +34,13 @@ class Audit extends Component
         return response()->streamDownload(function () use ($logs) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Waktu', 'Aktor', 'Aksi', 'Modul', 'Keterangan']);
+            fputcsv($out, ['Waktu (WIB)', 'Aktor', 'Aksi', 'Modul', 'Keterangan']);
 
             foreach ($logs as $log) {
                 fputcsv($out, [
-                    $log->created_at?->format('Y-m-d H:i:s'),
+                    $log->created_at
+                        ? $log->created_at->copy()->timezone(config('app.display_timezone'))->format('Y-m-d H:i:s').' WIB'
+                        : '',
                     $this->csvText($log->actor),
                     $this->csvText($log->action),
                     $this->csvText($log->module),
