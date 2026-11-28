@@ -67,6 +67,6 @@
     </tbody>
   </table>
 
-  {{ $logs->links() }}
+  {{ $logs->links('pagination::hipmi') }}
 </div>
 </div>
