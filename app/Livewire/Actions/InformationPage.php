@@ -15,7 +15,8 @@ class InformationPage extends Component
 
     public function render()
     {
-        $all = Information::visible()->orderByDesc('is_pinned')->latest()->get();
+        $all = Information::visible()->orderByDesc('is_pinned')->latest()
+            ->limit((int) config('hipmi.public_list_limit', 200))->get();
 
         $items = $this->filter === 'Semua'
             ? $all

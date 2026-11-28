@@ -172,7 +172,8 @@ class Businesses extends Component
 
     public function render()
     {
-        $businesses = Business::with('photos')->active()->ordered()->get();
+        $businesses = Business::with('photos')->active()->ordered()
+            ->limit((int) config('hipmi.public_list_limit', 200))->get();
 
         $payload = $businesses->map(fn (Business $business) => [
             'id'          => $business->id,
