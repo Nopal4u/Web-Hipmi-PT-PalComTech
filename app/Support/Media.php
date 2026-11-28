@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Business;
 use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
 use Illuminate\Support\Facades\DB;
@@ -94,7 +95,10 @@ class Media
     /** Path foto yang masih direferensikan pengajuan atau katalog usaha. */
     public static function referencedBusinessPaths(): array
     {
-        $paths = BusinessPhoto::query()->pluck('path')->all();
+        $paths = array_merge(
+            BusinessPhoto::query()->pluck('path')->all(),
+            Business::query()->pluck('logo')->all()
+        );
 
         foreach (BusinessSubmission::query()->pluck('photos') as $photos) {
             $paths = array_merge($paths, (array) $photos);
