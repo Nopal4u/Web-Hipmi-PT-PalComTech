@@ -88,14 +88,6 @@ class Businesses extends Component
 
         $key = 'business-submit:'.request()->ip();
 
-        if (RateLimiter::tooManyAttempts($key, 3)) {
-            $seconds = RateLimiter::availableIn($key);
-
-            throw ValidationException::withMessages([
-                'brand' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
-            ]);
-        }
-
         $data = $this->validate([
             'founder'       => ['required', 'string', 'max:120'],
             'study_program' => ['required', 'string', 'max:60'],
@@ -127,6 +119,16 @@ class Businesses extends Component
 
         $this->whatsapp = $digits;
 
+        // hit() mencatat jatah sebelum data ditulis dan hasilnya yang menentu.
+        // Dua request paralel tidak bisa sama-sama lolos dari pemeriksaan.
+        if (RateLimiter::hit($key, 300) > 3) {
+            $seconds = RateLimiter::availableIn($key);
+
+            throw ValidationException::withMessages([
+                'brand' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
         $submission = Media::transactionWithFiles(function (array &$paths) use ($data, $digits) {
             foreach ($this->photos as $photo) {
                 $paths[] = $photo->store('submissions', 'public');
@@ -148,8 +150,6 @@ class Businesses extends Component
         });
 
         AuditLog::record('CREATE', 'PENGAJUAN', 'pengajuan usaha baru: '.$submission->brand);
-
-        RateLimiter::hit($key, 300);
 
         $this->submitted = true;
     }

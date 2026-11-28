@@ -28,14 +28,6 @@ class Join extends Component
 
         $key = 'join-form:'.request()->ip();
 
-        if (RateLimiter::tooManyAttempts($key, 3)) {
-            $seconds = RateLimiter::availableIn($key);
-
-            throw ValidationException::withMessages([
-                'name' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
-            ]);
-        }
-
         $data = $this->validate([
             'name'          => ['required', 'string', 'max:120'],
             'study_program' => ['nullable', 'string', 'max:120'],
@@ -56,6 +48,16 @@ class Join extends Component
 
         $this->whatsapp = $digits;
 
+        // hit() mencatat jatah sebelum data ditulis dan hasilnya yang menentu.
+        // Dua request paralel tidak bisa sama-sama lolos dari pemeriksaan.
+        if (RateLimiter::hit($key, 300) > 3) {
+            $seconds = RateLimiter::availableIn($key);
+
+            throw ValidationException::withMessages([
+                'name' => "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
         $wa = str_starts_with($digits, '0')
             ? '62'.substr($digits, 1)
             : (str_starts_with($digits, '8') ? '62'.$digits : $digits);
@@ -67,8 +69,6 @@ class Join extends Component
             'motivation'    => $data['motivation'] ?? '',
             'status'        => 'baru',
         ]);
-
-        RateLimiter::hit($key, 300);
 
         $official = preg_replace('/\D/', '', (string) Setting::get('whatsapp', ''));
         $official = str_starts_with($official, '0')

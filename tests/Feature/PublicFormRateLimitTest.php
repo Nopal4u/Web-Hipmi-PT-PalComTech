@@ -4,6 +4,8 @@ use App\Livewire\Businesses;
 use App\Livewire\Join;
 use App\Models\BusinessSubmission;
 use App\Models\Registration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 
 test('form pendaftaran membatasi tiga submit berhasil dan percobaan gagal tidak menghabiskan jatah', function () {
@@ -62,4 +64,82 @@ test('form pengajuan usaha membatasi tiga submit berhasil dan percobaan gagal ti
         ->assertHasErrors('brand');
 
     expect(BusinessSubmission::count())->toBe(3);
+});
+
+test('dua instance form pendaftaran dengan IP sama tidak bisa menulis bersamaan', function () {
+    $key = 'join-form:'.request()->ip();
+
+    RateLimiter::hit($key, 300);
+    RateLimiter::hit($key, 300);
+
+    $form = fn () => Livewire::test(Join::class)
+        ->set('name', 'Pendaftar')
+        ->set('whatsapp', '08123456789');
+
+    $first = $form();
+    $second = $form();
+
+    // Jeda di titik tulis: pada kode lama hits belum bertambah, jadi instance
+    // kedua lolos pemeriksaan sebelum instance pertama sempat memanggil hit().
+    $inListener = false;
+
+    DB::listen(function ($query) use (&$inListener, $second) {
+        if (! $inListener && str_contains($query->sql, 'insert into "registrations"')) {
+            $inListener = true;
+
+            try {
+                $second->call('submitRegistration');
+            } finally {
+                $inListener = false;
+            }
+        }
+    });
+
+    $first->call('submitRegistration')->assertHasNoErrors();
+
+    $second->assertHasErrors('name');
+
+    expect(Registration::count())->toBe(1)
+        ->and(RateLimiter::attempts($key))->toBe(4);
+});
+
+test('dua instance form pengajuan usaha dengan IP sama tidak bisa menulis bersamaan', function () {
+    $key = 'business-submit:'.request()->ip();
+
+    RateLimiter::hit($key, 300);
+    RateLimiter::hit($key, 300);
+
+    $form = fn () => Livewire::test(Businesses::class)
+        ->set('founder', 'Pendiri')
+        ->set('study_program', 'TI')
+        ->set('year', '2026')
+        ->set('nim', '123')
+        ->set('brand', 'Usaha')
+        ->set('category', 'F&B')
+        ->set('description', 'Deskripsi usaha')
+        ->set('whatsapp', '08123456789');
+
+    $first = $form();
+    $second = $form();
+
+    $inListener = false;
+
+    DB::listen(function ($query) use (&$inListener, $second) {
+        if (! $inListener && str_contains($query->sql, 'insert into "business_submissions"')) {
+            $inListener = true;
+
+            try {
+                $second->call('submitBusiness');
+            } finally {
+                $inListener = false;
+            }
+        }
+    });
+
+    $first->call('submitBusiness')->assertHasNoErrors();
+
+    $second->assertHasErrors('brand');
+
+    expect(BusinessSubmission::count())->toBe(1)
+        ->and(RateLimiter::attempts($key))->toBe(4);
 });
