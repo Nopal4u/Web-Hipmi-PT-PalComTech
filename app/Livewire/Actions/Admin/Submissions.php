@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
 use App\Support\Media;
+use App\Support\Rules;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -141,10 +142,12 @@ class Submissions extends Component
         $this->validate([
             'reviewDescription' => ['required', 'string', 'max:400'],
             'reviewPhotos'      => ['array', 'max:5'],
+            'reviewPhotos.*'    => Rules::relativePath(),
             'newPhotos'         => ['array', 'max:5'],
             'newPhotos.*'       => ['image', 'max:4096'],
         ], [], [
             'reviewDescription' => 'deskripsi usaha',
+            'reviewPhotos.*'    => 'foto pendukung',
             'newPhotos.*'       => 'foto pendukung',
         ]);
 

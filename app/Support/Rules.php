@@ -35,7 +35,7 @@ final class Rules
 
     public static function relativePath(): array
     {
-        return ['nullable', 'string', 'max:255', 'regex:/^(?!\/)(?!.*\.\.)[^\s]+$/'];
+        return ['nullable', 'string', 'max:255', 'regex:/^(?!\/)(?![A-Za-z]:)(?!.*\.\.)(?!.*\x00)[^\s\\\\]+$/'];
     }
 
     public static function externalUrl(): array

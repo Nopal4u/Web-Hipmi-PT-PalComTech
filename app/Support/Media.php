@@ -45,12 +45,28 @@ class Media
     /** Hapus file lokal setelah DB sukses, kecuali path yang masih dipakai tabel lain. */
     public static function delete($paths, array $keep = []): void
     {
+        $disk = Storage::disk('public');
+        $root = realpath($disk->path(''));
+        $rootNormalized = $root === false ? '' : rtrim(str_replace('\\', '/', $root), '/').'/';
+
         foreach (array_filter((array) $paths, 'is_string') as $path) {
             if ($path === '' || self::isExternal($path) || in_array($path, $keep, true)) {
                 continue;
             }
 
-            if (! Storage::disk('public')->delete($path)) {
+            // File yang tidak ada tidak perlu dilaporkan; pagar hanya untuk file yang benar-benar ada.
+            $target = $rootNormalized === '' ? false : realpath($disk->path($path));
+
+            if ($target === false) {
+                continue;
+            }
+
+            if (! str_starts_with(str_replace('\\', '/', $target), $rootNormalized)) {
+                report("Path publik di luar storage ditolak: {$path}");
+                continue;
+            }
+
+            if (! $disk->delete($path)) {
                 report("Gagal menghapus file publik: {$path}");
             }
         }

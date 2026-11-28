@@ -9,7 +9,6 @@ use App\Support\Media;
 use App\Support\Rules;
 use App\Support\Url;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -56,7 +55,7 @@ class Info extends Component
             'description'  => ['nullable', 'string', 'max:5000'],
             'action_label' => ['nullable', 'string', 'max:40'],
             'action_url'   => ['nullable', 'string', 'max:255'],
-            'banner'       => ['nullable', 'string', 'max:255'],
+            'banner'       => Rules::relativePath(),
             'bannerFile'   => ['nullable', 'image', 'max:4096'],
             'is_pinned'    => ['boolean'],
         ];
@@ -87,10 +86,8 @@ class Info extends Component
             $oldBanner = $info->banner;
             $info->update($data);
 
-            if ($oldBanner
-                && $oldBanner !== ($data['banner'] ?? null)
-                && ! str_starts_with($oldBanner, 'http')) {
-                Storage::disk('public')->delete($oldBanner);
+            if ($oldBanner && $oldBanner !== ($data['banner'] ?? null)) {
+                Media::delete([$oldBanner]);
             }
 
             AuditLog::record('UPDATE', 'PENGUMUMAN', 'memperbarui informasi: '.$info->title);
@@ -140,9 +137,7 @@ class Info extends Component
         $banner = $info->banner;
         $info->delete();
 
-        if ($banner && ! str_starts_with($banner, 'http')) {
-            Storage::disk('public')->delete($banner);
-        }
+        Media::delete([$banner]);
 
         AuditLog::record('DELETE', 'PENGUMUMAN', 'menghapus informasi: '.$info->title);
         session()->flash('status', 'Informasi dihapus.');
