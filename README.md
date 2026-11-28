@@ -85,4 +85,4 @@ Biarkan `TRUSTED_PROXIES` kosong kecuali aplikasi benar-benar berada di belakang
 
 Nilai `TRUSTED_PROXIES=*` **hanya boleh dipakai** jika aplikasi berada di belakang load balancer yang dikontrol sendiri. Dengan `*` atau proxy sembarangan, header `X-Forwarded-For` dari klien bisa dipercaya sehingga pembatasan berbasis IP (antara lain rate limit form publik) dapat dilewati.
 
-Setelah mengubah env produksi, jalankan ulang `php artisan config:cache`. Nilai `TRUSTED_PROXIES` dibaca lewat `config/trustedproxy.php`, jadi pastikan variabel tersebut tersedia sebagai environment variable proses (bukan hanya ditaruh di `.env` yang tidak dimuat saat config di-cache). Jika memakai PHP-FPM, set lewat `env[TRUSTED_PROXIES]` di pool configuration; jika memakai supervisor/system service, set di environment service tersebut.
+Isi `TRUSTED_PROXIES` di `.env` **sebelum** menjalankan `php artisan config:cache`. Nilainya dibaca lewat `config/trustedproxy.php` dan dibekukan saat cache config dibuat. Setelah mengubah nilai di `.env`, jalankan ulang `php artisan config:cache` agar perubahan terbaca; selama cache config aktif, perubahan `.env` tidak memengaruhi aplikasi.
