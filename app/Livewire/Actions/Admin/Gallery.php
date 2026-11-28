@@ -121,7 +121,7 @@ class Gallery extends Component
         $photo = GalleryPhoto::findOrFail($photoId);
         $path = $photo->path;
         $photo->delete();
-        Media::delete([$path]);
+        Media::delete([$path], GalleryPhoto::where('path', $path)->pluck('path')->all());
         AuditLog::record('DELETE', 'GALERI', 'menghapus foto dari album #'.$photo->gallery_album_id);
         session()->flash('status', 'Foto dihapus.');
     }
@@ -169,7 +169,7 @@ class Gallery extends Component
         $paths = $album->photos->pluck('path')->all();
         $album->delete();
 
-        Media::delete($paths);
+        Media::delete($paths, GalleryPhoto::whereIn('path', $paths)->pluck('path')->all());
 
         AuditLog::record('DELETE', 'GALERI', 'menghapus album: '.$album->title);
         session()->flash('status', 'Album dihapus.');

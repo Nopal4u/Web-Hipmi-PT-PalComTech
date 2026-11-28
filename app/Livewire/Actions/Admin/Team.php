@@ -506,6 +506,20 @@ class Team extends Component
         }
 
         $divisionByNumeral = Division::all()->keyBy('numeral');
+
+        foreach ($rows as $index => $row) {
+            $group = in_array($row['group'] ?? '', ['dosen', 'bph', 'division'], true)
+                ? $row['group']
+                : 'division';
+
+            if ($group === 'division' && ! empty($row['division']) && ! $divisionByNumeral->has($row['division'])) {
+                $this->addError('importFile', 'Pengurus baris '.($index + 1).' merujuk divisi yang tidak ada: '.$row['division']);
+                $this->reset('importFile');
+
+                return;
+            }
+        }
+
         $oldPaths = Member::whereNotNull('photo')->pluck('photo')->all();
         $newPaths = array_filter(array_column($rows, 'photo'), 'is_string');
 

@@ -77,29 +77,39 @@ class Info extends Component
 
         $data = $this->validate();
         $data['action_url'] = Url::external($data['action_url'] ?? null) ?? '';
-
-        if ($this->bannerFile) {
-            $data['banner'] = $this->bannerFile->store('banners', 'public');
-        }
-
         unset($data['bannerFile']);
 
-        if ($this->editingId) {
-            $info = Information::findOrFail($this->editingId);
-            $oldBanner = $info->banner;
-            $info->update($data);
+        $editing = $this->editingId ? Information::findOrFail($this->editingId) : null;
+        $oldBanner = $editing?->banner;
+        $newBanner = null;
 
-            if ($oldBanner && $oldBanner !== ($data['banner'] ?? null)) {
-                Media::delete([$oldBanner]);
+        $info = Media::transactionWithFiles(function (array &$newPaths) use ($data, $editing, &$newBanner) {
+            if ($this->bannerFile) {
+                $data['banner'] = $this->bannerFile->store('banners', 'public');
+                $newPaths[] = $data['banner'];
             }
 
-            AuditLog::record('UPDATE', 'PENGUMUMAN', 'memperbarui informasi: '.$info->title);
-            session()->flash('status', 'Informasi berhasil diperbarui.');
-        } else {
-            $info = Information::create($data);
-            AuditLog::record('CREATE', 'PENGUMUMAN', 'menambah informasi: '.$info->title);
-            session()->flash('status', 'Informasi berhasil ditambahkan.');
+            $newBanner = $data['banner'] ?? null;
+
+            if ($editing) {
+                $editing->update($data);
+
+                return $editing;
+            }
+
+            return Information::create($data);
+        });
+
+        if ($editing && $oldBanner && $oldBanner !== $newBanner) {
+            Media::delete([$oldBanner], Information::where('banner', $oldBanner)->pluck('banner')->all());
         }
+
+        AuditLog::record(
+            $editing ? 'UPDATE' : 'CREATE',
+            'PENGUMUMAN',
+            ($editing ? 'memperbarui informasi: ' : 'menambah informasi: ').$info->title
+        );
+        session()->flash('status', $editing ? 'Informasi berhasil diperbarui.' : 'Informasi berhasil ditambahkan.');
 
         $this->touch();
         $this->resetForm();
@@ -140,7 +150,7 @@ class Info extends Component
         $banner = $info->banner;
         $info->delete();
 
-        Media::delete([$banner]);
+        Media::delete([$banner], Information::where('banner', $banner)->pluck('banner')->all());
 
         AuditLog::record('DELETE', 'PENGUMUMAN', 'menghapus informasi: '.$info->title);
         session()->flash('status', 'Informasi dihapus.');

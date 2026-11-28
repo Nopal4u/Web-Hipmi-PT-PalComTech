@@ -15,9 +15,9 @@ use App\Models\Member;
 use App\Models\Program;
 use App\Models\Registration;
 use App\Models\Setting;
+use App\Support\Media;
 use App\Support\Rules;
 use App\Support\Url;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -201,7 +201,28 @@ class Settings extends Component
             return;
         }
 
-        DB::transaction(function () use ($payload) {
+        // Numeral divisi dipakai sebagai kunci pengurus; duplikat membuat
+        // anggota pindah ke divisi yang salah saat struktur diimpor.
+        $duplicateNumerals = collect($payload['divisions'] ?? [])
+            ->pluck('numeral')
+            ->filter(fn ($numeral) => $numeral !== null && $numeral !== '')
+            ->duplicates()
+            ->unique()
+            ->values();
+
+        if ($duplicateNumerals->isNotEmpty()) {
+            $this->addError(
+                'backupFile',
+                'Numeral divisi ganda di file cadangan: '.$duplicateNumerals->implode(', ').'. Perbaiki cadangan sebelum mengimpor.'
+            );
+            $this->reset('backupFile');
+
+            return;
+        }
+
+        $oldPaths = $this->currentFilePaths();
+
+        Media::transactionWithFiles(function (array &$newPaths) use ($payload) {
             // Hapus data lama sebelum memulihkan, hanya untuk tabel yang memang
             // ada di cadangan. Urutan: child → parent agar FK tidak melanggar.
             if (array_key_exists('submissions', $payload)) {
@@ -360,6 +381,8 @@ class Settings extends Component
             }
         });
 
+        Media::delete($oldPaths, $this->currentFilePaths());
+
         $this->reset('backupFile');
         $this->touch();
 
@@ -372,6 +395,24 @@ class Settings extends Component
         $this->reset('backupFile');
         $this->touch();
         session()->flash('status', 'Data dimuat ulang dari server.');
+    }
+
+    /** Kumpulkan path file lokal yang sedang direferensikan tabel konten. */
+    protected function currentFilePaths(): array
+    {
+        $paths = array_merge(
+            Member::query()->pluck('photo')->all(),
+            Information::query()->pluck('banner')->all(),
+            GalleryPhoto::query()->pluck('path')->all(),
+            Business::query()->pluck('logo')->all(),
+            BusinessPhoto::query()->pluck('path')->all()
+        );
+
+        foreach (BusinessSubmission::query()->pluck('photos') as $photos) {
+            $paths = array_merge($paths, (array) $photos);
+        }
+
+        return array_values(array_unique(array_filter($paths, 'is_string')));
     }
 
     /** Ambil hanya kunci yang boleh diisi dari satu baris cadangan. */

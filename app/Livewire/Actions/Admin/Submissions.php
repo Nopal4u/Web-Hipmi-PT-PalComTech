@@ -215,7 +215,9 @@ class Submissions extends Component
      */
     protected function publishSubmission(BusinessSubmission $submission, bool $allowApproved = false): bool
     {
-        return DB::transaction(function () use ($submission, $allowApproved) {
+        $oldPaths = [];
+
+        $published = Media::transactionWithFiles(function (array &$newPaths) use (&$oldPaths, $submission, $allowApproved) {
             // Baca ulang dengan kunci agar dua approve konkuren tidak membuat dua usaha.
             $current = BusinessSubmission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
@@ -248,6 +250,7 @@ class Submissions extends Component
                 : null;
 
             if ($business) {
+                $oldPaths = $business->photos->pluck('path')->all();
                 $business->update($data);
                 BusinessPhoto::where('business_id', $business->id)->delete();
             } else {
@@ -273,6 +276,12 @@ class Submissions extends Component
 
             return true;
         });
+
+        if ($published) {
+            Media::delete($oldPaths, Media::referencedBusinessPaths());
+        }
+
+        return $published;
     }
 
     public function export()

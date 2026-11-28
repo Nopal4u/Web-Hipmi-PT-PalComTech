@@ -77,7 +77,11 @@ final class Rules
             'photo'         => self::relativePath(),
             'expertise'     => ['nullable', 'string', 'max:255'],
             'study_program' => ['nullable', 'string', 'max:255'],
-            'year'          => ['nullable', 'string', 'max:8'],
+            'year'          => ['nullable', 'string', 'max:8', function ($attribute, $value, $fail) {
+                if ($value !== null && $value !== '' && ! preg_match('/^\d{4}$/', (string) $value)) {
+                    $fail('Angkatan harus empat digit.');
+                }
+            }],
             'faculty'       => ['nullable', 'string', 'max:255'],
             'nidn'          => ['nullable', 'string', 'max:255'],
             'business'      => ['nullable', 'string', 'max:255'],
@@ -87,7 +91,7 @@ final class Rules
             'instagram'     => ['nullable', 'string', 'max:255'],
             'mods'          => ['array'],
             'mods.*'        => ['string', 'in:'.implode(',', array_keys(Member::MODULES))],
-            'sort_order'    => ['nullable', 'integer'],
+            'sort_order'    => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
     }
 
@@ -103,7 +107,7 @@ final class Rules
             'focus'       => ['nullable', 'string'],
             'learning'    => ['nullable', 'string'],
             'leader_name' => ['nullable', 'string', 'max:255'],
-            'sort_order'  => ['nullable', 'integer'],
+            'sort_order'  => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
     }
 
@@ -117,7 +121,7 @@ final class Rules
             'schedule'    => ['nullable', 'string', 'max:40'],
             'audience'    => ['nullable', 'string', 'max:255'],
             'status'      => ['nullable', 'in:'.implode(',', array_keys(Program::STATUSES))],
-            'sort_order'  => ['nullable', 'integer'],
+            'sort_order'  => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
     }
 
@@ -150,7 +154,7 @@ final class Rules
             'color'       => self::color(),
             'description' => ['nullable', 'string'],
             'is_pinned'   => ['nullable', 'boolean'],
-            'sort_order'  => ['nullable', 'integer'],
+            'sort_order'  => ['nullable', 'integer', 'min:0', 'max:65535'],
         ], self::photoPaths());
     }
 
@@ -167,7 +171,7 @@ final class Rules
             'whatsapp'    => ['nullable', 'string', 'max:20'],
             'logo'        => self::relativePath(),
             'is_active'   => ['nullable', 'boolean'],
-            'sort_order'  => ['nullable', 'integer'],
+            'sort_order'  => ['nullable', 'integer', 'min:0', 'max:65535'],
         ], self::photoPaths());
     }
 
