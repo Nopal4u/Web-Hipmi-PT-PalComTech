@@ -31,7 +31,7 @@ Akun baru hasil seed memakai `must_change_password = true`, sehingga pemilik aku
 
 ### Database lama (sudah pernah diisi sebelum perbaikan keamanan)
 
-Akun lama yang masih memakai password bawaan `hipmi2026` tidak bisa lagi dipakai sampai di-reset. Jalankan:
+Password bawaan `hipmi2026` **masih bisa dipakai** pada akun lama yang belum di-reset; menjalankan `db:seed` ulang juga tidak mengubah akun yang sudah ada. Password bawaan wajib diganti atau di-reset manual dengan perintah berikut:
 
 ```bash
 php artisan hipmi:reset-default-passwords --dry-run

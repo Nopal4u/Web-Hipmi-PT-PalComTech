@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -54,6 +55,12 @@ class Login extends Component
             $this->remember
         )) {
             RateLimiter::hit($key, 60);
+
+            AuditLog::record(
+                'LOGIN_FAILED',
+                'AUTH',
+                'gagal login: '.Str::limit($this->username, 100, '').' dari IP '.request()->ip()
+            );
 
             throw ValidationException::withMessages([
                 'username' => 'Username atau kata sandi tidak cocok.',
