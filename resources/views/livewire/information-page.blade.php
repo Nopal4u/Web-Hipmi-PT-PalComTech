@@ -25,7 +25,7 @@
         @php
           $status = \App\Models\Information::STATUSES[$info->status] ?? \App\Models\Information::STATUSES['buka'];
           $banner = \App\Support\Media::url($info->banner);
-          $link = $info->action_url;
+          $link = \App\Support\Url::external($info->action_url);
           $locked = $info->isLocked();
         @endphp
         <article class="card inf-card" style="--c:{{ $info->categoryColor() }}">

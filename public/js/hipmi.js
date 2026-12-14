@@ -291,9 +291,10 @@
     if (info.locked) {
       cta = '<p class="inf-closed">Pendaftaran sudah ditutup. Pantau halaman Informasi untuk kabar open recruitment berikutnya.</p>';
     } else {
-      const href = info.action_url || info.wa_url;
+      const actionUrl = safeUrl(info.action_url);
+      const href = actionUrl || info.wa_url;
       if (href) {
-        const label = info.action_url
+        const label = actionUrl
           ? (info.action_label || 'Daftar Sekarang')
           : 'Tanya Narahubung';
 
@@ -628,6 +629,38 @@
     track.addEventListener('dblclick', (event) => zoomToggle(event, track));
   };
 
+  /* ---------- lightbox: foto pada review pengajuan UMKM ---------- */
+
+  const openSubmissionPhoto = (trigger) => {
+    const items = $$('[data-lightbox="submission-photo"]');
+    const photos = items.map((el) => el.getAttribute('src')).filter(Boolean);
+    const index = Math.max(0, items.indexOf(trigger));
+
+    const body = `
+      ${photos.length ? zoomToolbar() : ''}
+      ${slider(photos, {
+        ratio: '4/3',
+        color: '#2563EB',
+        alt: 'Foto pengajuan',
+        badge: true,
+        dots: true,
+        start: index,
+        badgeLabel: 'Foto',
+        zoom: true,
+      })}
+      <div class="t" style="padding:10px 16px 14px;color:var(--mut);font-size:12px">
+        Klik foto untuk memperbesar · gunakan ← → untuk berpindah
+      </div>`;
+
+    const dlg = show(body, 'lb');
+    if (!dlg) return;
+
+    bindSlider($('.sl', dlg));
+
+    const track = $('.sl-t', dlg);
+    if (track && photos.length) bindZoom(track);
+  };
+
   /* ---------- delegasi klik lightbox ---------- */
 
   document.addEventListener('click', (event) => {
@@ -644,9 +677,12 @@
     else if (type === 'business') openBusiness(id, index);
     else if (type === 'info') openInfo(id);
     else if (type === 'member') openMember(id);
+    else if (type === 'submission-photo') openSubmissionPhoto(trigger);
   });
 
   /* ---------- navigasi publik ---------- */
+
+  const PILL_POSITION_KEY = 'hipmi.pill.position';
 
   const updatePill = () => {
     const nav = document.getElementById('nv');
@@ -660,8 +696,41 @@
       return;
     }
 
-    pill.style.transform = `translateX(${active.offsetLeft}px)`;
-    pill.style.width = active.offsetWidth + 'px';
+    const x = active.offsetLeft;
+    const width = active.offsetWidth;
+
+    /* wire:navigate mengganti node pill, jadi posisi inline ikut hilang.
+       Pulihkan posisi sebelumnya tanpa transisi agar animasi berlanjut
+       dari menu sebelah, bukan mulai dari tepi kiri nav. */
+    if (pill.dataset.ready !== '1') {
+      let from = null;
+
+      try {
+        from = JSON.parse(sessionStorage.getItem(PILL_POSITION_KEY) || 'null');
+      } catch (error) {
+        from = null;
+      }
+
+      const valid = from
+        && Number.isFinite(from.x)
+        && Number.isFinite(from.width);
+
+      pill.style.transition = 'none';
+      pill.style.transform = `translateX(${valid ? from.x : x}px)`;
+      pill.style.width = (valid ? from.width : width) + 'px';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+      pill.dataset.ready = '1';
+    }
+
+    pill.style.transform = `translateX(${x}px)`;
+    pill.style.width = width + 'px';
+
+    try {
+      sessionStorage.setItem(PILL_POSITION_KEY, JSON.stringify({ x, width }));
+    } catch (error) {
+      /* sessionStorage bisa diblokir; abaikan */
+    }
   };
 
   const schedulePill = () => {
@@ -743,6 +812,29 @@
     }
   };
 
+  /* ---------- panel admin: sidebar ringkas (collapse) ---------- */
+
+  const bindAdminSidebar = () => {
+    const btn = document.getElementById('adm-sidebar-toggle');
+    if (!btn) return;
+
+    const root = document.documentElement;
+    let stored = '0';
+    try { stored = localStorage.getItem('adm_sidebar_collapsed') || '0'; } catch (e) {}
+
+    if (stored === '1') root.classList.add('adm-collapsed');
+    btn.setAttribute('aria-expanded', root.classList.contains('adm-collapsed') ? 'false' : 'true');
+
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+
+    btn.addEventListener('click', () => {
+      const collapsed = root.classList.toggle('adm-collapsed');
+      try { localStorage.setItem('adm_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  };
+
   /* ---------- hitung angka metrik ---------- */
 
   const countUp = () => {
@@ -811,10 +903,42 @@
     });
   };
 
+  /* ---------- admin: form opsi tambahan (struktur pengurus) ----------
+     Blok form hanya dirender server-side untuk opsi yang sudah aktif. Saat
+     admin menambah opsi, blok form di-clone dari <template> supaya tetap
+     instan tanpa mengirim ulang seluruh komponen. */
+  window.hipmiAddModule = (el, id, module, isDosen) => {
+    const tpl = document.getElementById('tpl-mod-' + module);
+    const row = el && el.closest ? el.closest('.arw') : null;
+    const host = row ? $('.adm-mods', row) : null;
+
+    if (!tpl || !host) return;
+    if ($(`[wire\\:key="mod-${id}-${module}"]`, host)) return;
+
+    const holder = document.createElement('div');
+    holder.innerHTML = tpl.innerHTML.replaceAll('__ID__', String(id));
+
+    const node = holder.firstElementChild;
+    if (!node) return;
+
+    const title = $('.adm-mh > span', node);
+    if (title) {
+      title.textContent = isDosen ? (tpl.dataset.titleDosen || tpl.dataset.title || '') : (tpl.dataset.title || '');
+    }
+
+    host.appendChild(node);
+
+    if (window.Alpine && typeof window.Alpine.initTree === 'function') window.Alpine.initTree(node);
+
+    const stamp = document.getElementById('as');
+    if (stamp) stamp.textContent = 'Tersimpan · ' + new Date().toTimeString().slice(0, 8);
+  };
+
   const boot = () => {
     bindDialog();
     bindDrawer();
     bindAdmin();
+    bindAdminSidebar();
     closeDrawer();
     schedulePill();
     countUp();

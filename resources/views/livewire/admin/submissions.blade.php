@@ -40,14 +40,16 @@
         <div class="wz-ths" style="grid-template-columns:repeat(5,1fr)">
           @foreach ($reviewPhotos as $index => $path)
             <div class="wz-th has">
-              <img src="{{ \App\Support\Media::url($path) }}" alt="Foto pengajuan">
+              <img src="{{ \App\Support\Media::url($path) }}" alt="Foto pengajuan" title="Klik untuk pratinjau"
+                   data-lightbox="submission-photo" style="cursor:zoom-in">
               <button type="button" wire:click="removeReviewPhoto({{ $index }})" aria-label="Hapus foto">×</button>
             </div>
           @endforeach
 
           @foreach ($newPhotoPreviews as $index => $preview)
             <div class="wz-th has">
-              <img src="{{ $preview }}" alt="Pratinjau foto baru">
+              <img src="{{ $preview }}" alt="Pratinjau foto baru" title="Klik untuk pratinjau"
+                   data-lightbox="submission-photo" style="cursor:zoom-in">
               <button type="button" wire:click="removeNewPhoto({{ $index }})" aria-label="Hapus foto">×</button>
             </div>
           @endforeach

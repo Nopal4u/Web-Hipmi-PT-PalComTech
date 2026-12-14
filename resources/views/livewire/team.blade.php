@@ -80,7 +80,7 @@
             @endphp
 
             @if ($links->isNotEmpty() || $socials->isNotEmpty())
-              <div class="tm-act">
+              <div class="tm-act {{ $links->isEmpty() ? 'tm-act-up' : '' }}">
                 @if ($links->isNotEmpty())
                   <div class="tm-lks">
                     @foreach ($links as $link)

@@ -121,55 +121,62 @@
                 @foreach ($moduleMeta as $module => $meta)
                   <button class="xs" type="button" x-cloak
                           x-show="! mods.includes('{{ $module }}')"
-                          @click="if (! mods.includes('{{ $module }}')) { mods.push('{{ $module }}'); $wire.addModule({{ $id }}, '{{ $module }}'); document.getElementById('as').textContent = 'Tersimpan · ' + new Date().toTimeString().slice(0, 8) }">
+                          @click="if (! mods.includes('{{ $module }}')) { mods.push('{{ $module }}'); $wire.addModule({{ $id }}, '{{ $module }}'); hipmiAddModule($el, {{ $id }}, '{{ $module }}', {{ $dosen ? 'true' : 'false' }}) }">
                     {{ $meta['button'] }}
                   </button>
                 @endforeach
               </div>
               <p class="adm-note" x-cloak x-show="mods.length >= {{ count($moduleMeta) }}">Semua opsi tambahan sudah dipakai.</p>
 
-              @foreach ($moduleMeta as $module => $meta)
-                <div class="adm-mod" wire:key="mod-{{ $id }}-{{ $module }}" x-cloak x-show="mods.includes('{{ $module }}')">
-                  <div class="adm-mh">
-                    <span>{{ $module === 'bisnis' && $dosen ? $meta['title_dosen'] : $meta['title'] }}</span>
-                    <button class="xs" type="button"
-                            @click="mods = mods.filter(m => m !== '{{ $module }}')"
-                            wire:click="removeModule({{ $id }}, '{{ $module }}')"
-                            aria-label="Hapus opsi {{ $meta['title'] }}">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
-                      Hapus
-                    </button>
-                  </div>
+              {{-- Hanya opsi yang aktif dirender server-side; sisanya di-clone dari <template> saat ditambah.
+                   wire:ignore: isi .adm-mods dikelola di sisi klien (tambah/hapus via Alpine + clone).
+                   Tanpa ini Livewire memindahkan node blok saat re-render sehingga fokus input hilang. --}}
+              <div class="adm-mods" wire:ignore wire:key="mods-{{ $id }}-{{ $modsEpoch }}">
+                @foreach ($moduleMeta as $module => $meta)
+                  @continue(! in_array($module, $row['active_mods'], true))
 
-                  @if ($module === 'bisnis')
-                    <label>Nama usaha / brand
-                      <input type="text" value="{{ $person['business'] ?? '' }}" placeholder="mis. TechNova IT Solution"
-                             wire:model.live.debounce.600ms="people.{{ $id }}.business">
-                    </label>
-                  @elseif ($module === 'cv')
-                    <label>URL berkas
-                      <input type="text" inputmode="url" value="{{ $person['cv_url'] ?? '' }}" placeholder="https://drive.google.com/file/d/…"
-                             wire:model.live.debounce.600ms="people.{{ $id }}.cv_url">
-                    </label>
-                  @elseif ($module === 'porto')
-                    <label>URL portofolio
-                      <input type="text" inputmode="url" value="{{ $person['portfolio_url'] ?? '' }}" placeholder="https://behance.net/…"
-                             wire:model.live.debounce.600ms="people.{{ $id }}.portfolio_url">
-                    </label>
-                  @elseif ($module === 'sosmed')
-                    <div class="adm-row2">
-                      <label>LinkedIn (URL profil)
-                        <input type="text" inputmode="url" value="{{ $person['linkedin'] ?? '' }}" placeholder="https://linkedin.com/in/…"
-                               wire:model.live.debounce.600ms="people.{{ $id }}.linkedin">
-                      </label>
-                      <label>Instagram (tanpa @)
-                        <input type="text" value="{{ $person['instagram'] ?? '' }}" placeholder="username"
-                               wire:model.live.debounce.600ms="people.{{ $id }}.instagram">
-                      </label>
+                  <div class="adm-mod" wire:key="mod-{{ $id }}-{{ $module }}" x-cloak x-show="mods.includes('{{ $module }}')">
+                    <div class="adm-mh">
+                      <span>{{ $module === 'bisnis' && $dosen ? $meta['title_dosen'] : $meta['title'] }}</span>
+                      <button class="xs" type="button"
+                              @click="mods = mods.filter(m => m !== '{{ $module }}')"
+                              wire:click="removeModule({{ $id }}, '{{ $module }}')"
+                              aria-label="Hapus opsi {{ $meta['title'] }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+                        Hapus
+                      </button>
                     </div>
-                  @endif
-                </div>
-              @endforeach
+
+                    @if ($module === 'bisnis')
+                      <label>Nama usaha / brand
+                        <input type="text" value="{{ $person['business'] ?? '' }}" placeholder="mis. TechNova IT Solution"
+                               wire:model.live.debounce.600ms="people.{{ $id }}.business">
+                      </label>
+                    @elseif ($module === 'cv')
+                      <label>URL berkas
+                        <input type="text" inputmode="url" value="{{ $person['cv_url'] ?? '' }}" placeholder="https://drive.google.com/file/d/…"
+                               wire:model.live.debounce.600ms="people.{{ $id }}.cv_url">
+                      </label>
+                    @elseif ($module === 'porto')
+                      <label>URL portofolio
+                        <input type="text" inputmode="url" value="{{ $person['portfolio_url'] ?? '' }}" placeholder="https://behance.net/…"
+                               wire:model.live.debounce.600ms="people.{{ $id }}.portfolio_url">
+                      </label>
+                    @elseif ($module === 'sosmed')
+                      <div class="adm-row2">
+                        <label>LinkedIn (URL profil)
+                          <input type="text" inputmode="url" value="{{ $person['linkedin'] ?? '' }}" placeholder="https://linkedin.com/in/…"
+                                 wire:model.live.debounce.600ms="people.{{ $id }}.linkedin">
+                        </label>
+                        <label>Instagram (tanpa @)
+                          <input type="text" value="{{ $person['instagram'] ?? '' }}" placeholder="username"
+                                 wire:model.live.debounce.600ms="people.{{ $id }}.instagram">
+                        </label>
+                      </div>
+                    @endif
+                  </div>
+                @endforeach
+              </div>
             </details>
           </div>
         @endforeach
@@ -189,4 +196,53 @@
     <div class="adm-bar" style="border-color:#FECACA;background:#FEF2F2;color:#B91C1C;font-weight:600;font-size:13px;margin-bottom:10px">{{ $message }}</div>
   @enderror
 </div>
+
+{{-- Template form opsi tambahan. Dirender sekali per jenis opsi (bukan per pengurus),
+     lalu di-clone ke baris pengurus saat admin menambah opsi. --}}
+@foreach ($moduleMeta as $module => $meta)
+  <template id="tpl-mod-{{ $module }}"
+            data-title="{{ $meta['title'] }}"
+            data-title-dosen="{{ $meta['title_dosen'] ?? $meta['title'] }}">
+    <div class="adm-mod" wire:key="mod-__ID__-{{ $module }}" x-show="mods.includes('{{ $module }}')">
+      <div class="adm-mh">
+        <span></span>
+        <button class="xs" type="button"
+                @click="mods = mods.filter(m => m !== '{{ $module }}')"
+                wire:click="removeModule(__ID__, '{{ $module }}')"
+                aria-label="Hapus opsi {{ $meta['title'] }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+          Hapus
+        </button>
+      </div>
+
+      @if ($module === 'bisnis')
+        <label>Nama usaha / brand
+          <input type="text" placeholder="mis. TechNova IT Solution"
+                 wire:model.live.debounce.600ms="people.__ID__.business">
+        </label>
+      @elseif ($module === 'cv')
+        <label>URL berkas
+          <input type="text" inputmode="url" placeholder="https://drive.google.com/file/d/…"
+                 wire:model.live.debounce.600ms="people.__ID__.cv_url">
+        </label>
+      @elseif ($module === 'porto')
+        <label>URL portofolio
+          <input type="text" inputmode="url" placeholder="https://behance.net/…"
+                 wire:model.live.debounce.600ms="people.__ID__.portfolio_url">
+        </label>
+      @elseif ($module === 'sosmed')
+        <div class="adm-row2">
+          <label>LinkedIn (URL profil)
+            <input type="text" inputmode="url" placeholder="https://linkedin.com/in/…"
+                   wire:model.live.debounce.600ms="people.__ID__.linkedin">
+          </label>
+          <label>Instagram (tanpa @)
+            <input type="text" placeholder="username"
+                   wire:model.live.debounce.600ms="people.__ID__.instagram">
+          </label>
+        </div>
+      @endif
+    </div>
+  </template>
+@endforeach
 </div>

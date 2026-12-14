@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\Program;
 use App\Models\Setting;
 use App\Support\Media;
+use App\Support\Url;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -95,7 +96,7 @@ class Home extends Component
             'summary'        => $info->summary,
             'description'    => $info->description,
             'action_label'   => $info->action_label,
-            'action_url'     => $info->action_url,
+            'action_url'     => Url::external($info->action_url),
             'locked'         => $info->isLocked(),
             'wa_url'         => $waNumber
                 ? 'https://wa.me/'.$waNumber.'?text='.urlencode('Halo HIPMI PT, saya ingin bertanya tentang: '.$info->title)

@@ -30,16 +30,19 @@
             lightbox-type="business"
             :lightbox-id="$business->id" />
 
-          <div class="uh" style="margin-top:14px">
-            <x-avatar :name="$business->name" :color="$color" :size="52" :photo="$logo" />
-            <div>
-              <h3>{{ $business->name }}</h3>
-              <small>{{ $business->founder }}</small>
+          {{-- Info bisnis bisa diklik untuk membuka detail (lightbox). Tautan kontak di .ua di luar area ini. --}}
+          <div data-lightbox="business" data-id="{{ $business->id }}" data-index="0" style="cursor:zoom-in">
+            <div class="uh" style="margin-top:14px">
+              <x-avatar :name="$business->name" :color="$color" :size="52" :photo="$logo" />
+              <div>
+                <h3>{{ $business->name }}</h3>
+                <small>{{ $business->founder }}</small>
+              </div>
             </div>
-          </div>
 
-          <span class="tag mono">{{ $business->category }}</span>
-          <p style="margin-top:10px;font-size:14px;color:#475569">{{ $business->description }}</p>
+            <span class="tag mono">{{ $business->category }}</span>
+            <p style="margin-top:10px;font-size:14px;color:#475569">{{ $business->description }}</p>
+          </div>
 
           <div class="ua">
             @if ($business->waLink())
@@ -66,7 +69,10 @@
   </div>
 
   {{-- Wizard pengajuan usaha: 3 langkah + panel sukses (PRD UMKM §3) --}}
-  <dialog x-ref="wz" class="wz" @close="step = 1">
+  {{-- wire:ignore.self: cegah Livewire menghapus atribut `open` saat re-render (dialog native ikut tertutup). --}}
+  <dialog x-ref="wz" class="wz" wire:ignore.self @close="step = 1">
+    <button class="x" type="button" @click="$refs.wz.close()" aria-label="Tutup">×</button>
+    <div class="wz-m">
     @if ($submitted)
       @php $cat = Business::CATEGORIES[$category] ?? ['label' => $category, 'icon' => '•']; @endphp
       <div class="wz-ok">
@@ -224,6 +230,7 @@
         </div>
       </div>
     @endif
+    </div>
   </dialog>
 </section>
 

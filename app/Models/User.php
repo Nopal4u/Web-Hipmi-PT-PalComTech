@@ -11,9 +11,10 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLES = [
-        'super_admin' => ['label' => 'Super Admin', 'color' => '#2563EB'],
-        'admin_media' => ['label' => 'Admin Media', 'color' => '#7C3AED'],
-        'admin_umkm'  => ['label' => 'Admin UMKM',  'color' => '#059669'],
+        'super_admin'       => ['label' => 'Super Admin',       'color' => '#2563EB'],
+        'admin_operasional' => ['label' => 'Admin Operasional', 'color' => '#0284C7'],
+        'admin_media'       => ['label' => 'Admin Media',       'color' => '#7C3AED'],
+        'admin_umkm'        => ['label' => 'Admin UMKM',        'color' => '#059669'],
     ];
 
     /**
@@ -21,18 +22,18 @@ class User extends Authenticatable
      * Modul yang tidak disebutkan hanya boleh diakses Super Admin.
      */
     public const ACCESS = [
-        'overview'      => ['super_admin', 'admin_media', 'admin_umkm'],
-        'businesses'    => ['super_admin', 'admin_umkm'],
-        'submissions'   => ['super_admin', 'admin_umkm'],
-        'gallery'       => ['super_admin', 'admin_media'],
-        'programs'      => ['super_admin', 'admin_media'],
-        'info'          => ['super_admin', 'admin_media'],
-        'registrations' => ['super_admin'],
-        'team'          => ['super_admin'],
+        'overview'      => ['super_admin', 'admin_operasional', 'admin_media', 'admin_umkm'],
+        'businesses'    => ['super_admin', 'admin_operasional', 'admin_umkm'],
+        'submissions'   => ['super_admin', 'admin_operasional', 'admin_umkm'],
+        'gallery'       => ['super_admin', 'admin_operasional', 'admin_media'],
+        'programs'      => ['super_admin', 'admin_operasional', 'admin_media'],
+        'info'          => ['super_admin', 'admin_operasional', 'admin_media'],
+        'registrations' => ['super_admin', 'admin_operasional'],
+        'team'          => ['super_admin', 'admin_operasional'],
         'settings'      => ['super_admin'],
         'accounts'      => ['super_admin'],
-        'audit'         => ['super_admin', 'admin_media', 'admin_umkm'],
-        'password'      => ['super_admin', 'admin_media', 'admin_umkm'],
+        'audit'         => ['super_admin'],
+        'password'      => ['super_admin', 'admin_operasional', 'admin_media', 'admin_umkm'],
     ];
 
     protected $fillable = [
