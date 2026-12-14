@@ -2442,3 +2442,207 @@ button.linklike { padding: 0; border: 0; background: none; color: inherit; font:
     #p-admin .mf .adm-card-h { padding: 16px 18px; }
     #p-admin .mf .adm-fs { padding: 18px; }
     #p-admin .mf .adm-foot { padding: 14px 18px; background: var(--bg2); }
+
+    /* ---------- 7. Chatbot Floating Widget ---------- */
+    .hipmi-chat-root {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .hipmi-chat-fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue), var(--ind));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px -6px rgba(37, 99, 235, .45);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .hipmi-chat-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -6px rgba(37, 99, 235, .55);
+    }
+
+    .hipmi-chat-panel {
+      width: min(370px, calc(100vw - 24px));
+      height: min(520px, calc(100vh - 104px));
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 22px 50px -12px rgba(15, 23, 42, .25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .hipmi-chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, var(--blue), var(--ind));
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .hipmi-chat-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hipmi-chat-sub {
+      font-size: 11px;
+      opacity: .88;
+      margin-top: 2px;
+    }
+
+    .hipmi-chat-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hipmi-chat-iconbtn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: rgba(255, 255, 255, .14);
+      transition: background .15s ease;
+    }
+
+    .hipmi-chat-iconbtn:hover {
+      background: rgba(255, 255, 255, .26);
+    }
+
+    .hipmi-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      background: var(--bg2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hipmi-chat-bubble {
+      max-width: 85%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .hipmi-chat-bubble.is-bot {
+      align-self: flex-start;
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+    }
+
+    .hipmi-chat-bubble.is-user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .hipmi-chat-bubble.is-typing {
+      color: var(--mut);
+      font-style: italic;
+    }
+
+    .hipmi-chat-form {
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .hipmi-chat-error {
+      font-size: 12px;
+      color: #DC2626;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .hipmi-chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hipmi-chat-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: 400 13.5px/1.4 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink);
+      background: var(--bg2);
+    }
+
+    .hipmi-chat-input:focus {
+      outline: 2px solid rgba(37, 99, 235, .25);
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .hipmi-chat-send {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s ease, opacity .15s ease;
+    }
+
+    .hipmi-chat-send:hover {
+      background: var(--ind);
+    }
+
+    .hipmi-chat-send:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 520px) {
+      .hipmi-chat-root {
+        right: 12px;
+        bottom: 12px;
+      }
+      .hipmi-chat-fab-label {
+        display: none;
+      }
+      .hipmi-chat-fab {
+        width: 50px;
+        padding: 0;
+        justify-content: center;
+      }
+    }

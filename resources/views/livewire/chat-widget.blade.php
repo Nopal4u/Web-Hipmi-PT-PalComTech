@@ -5,7 +5,7 @@
       role="dialog"
       aria-label="Asisten Virtual HIPMI PT PalComTech"
     >
-      <header class="hipmi-chat-head">
+      <div class="hipmi-chat-head">
         <div>
           <div class="hipmi-chat-title">Asisten HIPMI PT</div>
           <div class="hipmi-chat-sub">Info bidang, proker, UMKM &amp; gabung</div>
@@ -36,7 +36,7 @@
             </svg>
           </button>
         </div>
-      </header>
+      </div>
 
       <div class="hipmi-chat-messages" id="hipmi-chat-messages">
         @foreach ($messages as $idx => $msg)
