@@ -2,8 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Models\Business;
+use App\Models\Division;
 use App\Models\GalleryAlbum;
 use App\Models\Information;
+use App\Models\Member;
+use App\Models\Program;
 use App\Models\Setting;
 use App\Support\Media;
 use Livewire\Attributes\Layout;
@@ -110,7 +114,15 @@ class Home extends Component
             ];
         }
 
+        $metrics = [
+            'members'    => Member::where('profile_type', 'mahasiswa')->count(),
+            'divisions'  => Division::count(),
+            'programs'   => Program::count(),
+            'businesses' => Business::active()->count(),
+        ];
+
         return view('livewire.home', [
+            'metrics'       => $metrics,
             'albums'        => $albums,
             'information'   => $information,
             'items'         => $items,

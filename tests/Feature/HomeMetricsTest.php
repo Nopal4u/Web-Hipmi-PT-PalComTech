@@ -1,17 +1,26 @@
 <?php
 
 use App\Livewire\Home;
+use Database\Seeders\HipmiSeeder;
 use Livewire\Livewire;
 
-test('beranda tidak menampilkan metrik angka dummy', function () {
-    $html = Livewire::test(Home::class)->html();
+test('beranda menampilkan metrik nyata dari data seed', function () {
+    $this->seed(HipmiSeeder::class);
 
-    expect($html)->not->toContain('data-n="30"')
-        ->and($html)->not->toContain('Anggota aktif &amp; founder mahasiswa')
-        ->and($html)->not->toContain('data-n="6"')
-        ->and($html)->not->toContain('Divisi strategis')
+    $component = Livewire::test(Home::class);
+    $html = $component->html();
+
+    expect($component->viewData('metrics'))->toBe([
+        'members'   => 35,
+        'divisions' => 6,
+        'programs'  => 7,
+        'businesses' => 3,
+    ])
+        ->and($html)->toContain('data-n="35"')
+        ->and($html)->toContain('data-n="6"')
+        ->and($html)->toContain('data-n="7"')
+        ->and($html)->toContain('data-n="3"')
+        ->and($html)->not->toContain('data-n="30"')
         ->and($html)->not->toContain('data-n="24"')
-        ->and($html)->not->toContain('Program kerja &amp; workshop per tahun')
-        ->and($html)->not->toContain('data-n="100"')
-        ->and($html)->not->toContain('Praktik bisnis nyata, bukan sekadar teori');
+        ->and($html)->not->toContain('data-n="100"');
 });

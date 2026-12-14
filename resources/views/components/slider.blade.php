@@ -48,7 +48,10 @@
         </div>
       @endforeach
     @else
-      <div class="sl-i" style="background:{{ $gradient }}">
+      {{-- Tanpa foto: placeholder tetap jadi pemicu lightbox (perbaikan: bisnis tanpa foto tidak bisa diklik). --}}
+      <div class="sl-i"
+           style="background:{{ $gradient }}{{ $lightboxType ? ';cursor:zoom-in' : '' }}"
+           @if ($lightboxType) data-lightbox="{{ $lightboxType }}" data-id="{{ $lightboxId }}" data-index="0" @endif>
         <b class="sl-ph">{{ $initial }}</b>
       </div>
     @endif

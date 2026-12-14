@@ -65,14 +65,14 @@
           'route' => 'admin.team',
           'module' => 'team',
           'label' => 'Struktur Pengurus',
-          'wew' => 'Super Admin',
+          'wew' => 'Super Admin & Admin Operasional',
           'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       ],
       [
           'route' => 'admin.registrations',
           'module' => 'registrations',
           'label' => 'Inbox Pendaftaran',
-          'wew' => 'Super Admin',
+          'wew' => 'Super Admin & Admin Operasional',
           'icon' => '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
           'badge' => $newRegistrations,
           'new' => $newRegistrations > 0,
@@ -110,7 +110,7 @@
 
       @if ($locked)
         <button type="button" class="lock" data-admin-lock data-wew="{{ $item['wew'] }}"
-                title="Akses terbatas — {{ $item['wew'] }}">
+                title="{{ $item['label'] }} · Akses terbatas — {{ $item['wew'] }}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $item['icon'] !!}</svg>
           <span>{{ $item['label'] }}</span>
@@ -125,6 +125,7 @@
       @else
         <a href="{{ route($item['route']) }}"
            class="{{ request()->routeIs($item['route']) ? 'on' : '' }}"
+           title="{{ $item['label'] }}"
            wire:navigate>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $item['icon'] !!}</svg>
@@ -142,19 +143,29 @@
     <b>{{ $user?->name ?? 'Admin' }}</b>
     <small>{{ $user?->roleLabel() ?? 'Admin' }}</small>
 
-    <a class="adm-out" href="{{ route('admin.password') }}" wire:navigate>Ganti sandi</a>
-
-    <form method="POST" action="{{ route('admin.logout') }}" style="grid-column:1/-1">
-      @csrf
-      <button class="adm-out" type="submit">
+    <div class="adm-user-actions">
+      <a class="adm-out" href="{{ route('admin.password') }}" wire:navigate>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-          <path d="M16 17l5-5-5-5"/>
-          <path d="M21 12H9"/>
+          <circle cx="8" cy="15" r="4"/>
+          <path d="M10.8 12.2 20 3"/>
+          <path d="M17 6h3v3"/>
         </svg>
-        Keluar
-      </button>
-    </form>
+        <span>Ganti sandi</span>
+      </a>
+
+      <form method="POST" action="{{ route('admin.logout') }}">
+        @csrf
+        <button class="adm-out btn-logout" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+          <span>Keluar</span>
+        </button>
+      </form>
+    </div>
   </div>
 </aside>

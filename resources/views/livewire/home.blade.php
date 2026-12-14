@@ -22,6 +22,13 @@
         <p class="lead">HIPMI PT PalComTech adalah wadah kolaboratif mahasiswa Institut Teknologi dan Bisnis PalComTech untuk mentransformasi ide kreatif menjadi bisnis nyata yang scalable. Kami memadukan jiwa wirausaha tangguh dengan pemanfaatan teknologi modern — didukung mentoring langsung dari pengusaha senior BPC HIPMI, akses pasar, dan ekosistem kampus yang suportif.</p>
       </div>
 
+      <div class="met">
+        <div><b data-n="{{ $metrics['members'] }}">0</b><span>Anggota mahasiswa &amp; founder</span></div>
+        <div><b data-n="{{ $metrics['divisions'] }}">0</b><span>Divisi strategis</span></div>
+        <div><b data-n="{{ $metrics['programs'] }}">0</b><span>Program kerja &amp; workshop</span></div>
+        <div><b data-n="{{ $metrics['businesses'] }}">0</b><span>Usaha anggota aktif</span></div>
+      </div>
+
     </div>
 
     <div class="hm" aria-labelledby="hm-jd">

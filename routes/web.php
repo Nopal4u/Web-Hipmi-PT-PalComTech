@@ -57,7 +57,7 @@ Route::post('/admin/logout', function () {
     request()->session()->invalidate();
     request()->session()->regenerateToken();
 
-    return redirect()->route('home');
+    return redirect()->route('admin.login');
 })->middleware('auth')->name('admin.logout');
 
 /*
