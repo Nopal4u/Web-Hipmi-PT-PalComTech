@@ -1,90 +1,240 @@
-# HIPMI PT PalComTech — Panel Admin
+# NEXHIP
+### Next-Generation Entrepreneurship Experience for HIPMI
 
-Aplikasi profil HIPMI PT PalComTech berbasis Laravel 12 + Livewire.
+**NEXHIP** is a digital platform designed to support the information management, organizational activities, and entrepreneurial ecosystem of **HIPMI PT PalComTech**.
 
-## Setup lokal
+The platform provides an integrated space for students, prospective members, and visitors to discover organizational information, explore programs and activities, learn about member businesses, and access membership information.
+
+NEXHIP also provides an administrative dashboard to help organization administrators manage website content, organizational information, member business submissions, and other operational data more efficiently.
+
+---
+
+## Overview
+
+NEXHIP aims to make organizational information more accessible, improve information management, and strengthen connections between members and the wider campus entrepreneurial community.
+
+Through a centralized platform, visitors can explore the organization while administrators can maintain and update information through a dedicated management system.
+
+## Key Features
+
+### Public Platform
+
+- **Home Page** — Provides an overview of HIPMI PT PalComTech and highlights important information.
+- **Organization Profile** — Displays organizational background, identity, and general information.
+- **Divisions & Departments** — Introduces organizational divisions and their respective areas of responsibility.
+- **Organizational Structure** — Presents the organization's management structure and team members.
+- **Work Programs** — Provides information about organizational programs and activities.
+- **Announcements & Information** — Publishes organizational updates, announcements, and relevant information.
+- **Activity Gallery** — Showcases documentation of organizational activities and events.
+- **Member Business Directory** — Provides a catalog of businesses and UMKM managed by members.
+- **Membership Registration** — Provides information and access for prospective members who want to join HIPMI PT PalComTech.
+
+### Admin Dashboard
+
+- **Dashboard Overview** — Provides an overview of website and organizational management.
+- **Content Management** — Manages organizational information, work programs, gallery content, and organizational structure.
+- **Business Management** — Manages member business information and submissions.
+- **Submission Management** — Provides access to submitted business information for administrative review.
+- **Registration Management** — Manages membership registration data.
+- **Account Management** — Manages administrator accounts.
+- **Audit Logs** — Provides activity records for administrative monitoring.
+- **Settings & Security** — Provides administrative settings and account security management.
+
+---
+
+## Technology Stack
+
+NEXHIP is developed using modern web technologies to support maintainability, responsiveness, and efficient application development.
+
+| Technology | Purpose |
+|---|---|
+| PHP 8.2+ | Backend programming language |
+| Laravel 12 | Backend web framework |
+| Livewire | Reactive user interface development |
+| Livewire Volt | Component-based development |
+| Livewire Flux | UI components |
+| Tailwind CSS 4 | Styling and responsive design |
+| Vite | Frontend asset bundling |
+| SQLite / MySQL | Database management |
+
+---
+
+## Getting Started
+
+Follow these instructions to set up and run NEXHIP locally.
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- PHP 8.2 or higher
+- Composer
+- Node.js and npm
+- Git
+- SQLite or MySQL
+
+### Installation
+
+**1. Clone the repository**
 
 ```bash
-git clone <repo>
-cd project-hipmi
+git clone https://github.com/Nopal4u/Web-Hipmi-PT-PalComTech.git
+```
+
+**2. Navigate to the project directory**
+
+```bash
+cd Web-Hipmi-PT-PalComTech
+```
+
+**3. Install PHP dependencies**
+
+```bash
 composer install
-npm install && npm run build
+```
 
+**4. Install frontend dependencies**
+
+```bash
+npm install
+```
+
+**5. Configure environment variables**
+
+Create your environment configuration file:
+
+```bash
 cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan storage:link
+```
 
+On Windows Command Prompt, you can use:
+
+```cmd
+copy .env.example .env
+```
+
+**6. Generate the application key**
+
+```bash
+php artisan key:generate
+```
+
+**7. Configure the database**
+
+Update the database configuration in your `.env` file according to your local environment.
+
+For SQLite, configure:
+
+```env
+DB_CONNECTION=sqlite
+```
+
+Make sure the SQLite database file exists at `database/database.sqlite`.
+
+**8. Run database migrations**
+
+```bash
+php artisan migrate
+```
+
+**9. Build and run the application**
+
+Open two terminal windows.
+
+Terminal 1 — Start the Laravel development server:
+
+```bash
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000`.
-
-### Password akun_admin saat `db:seed`
-
-Seeder hanya membuat akun admin yang belum ada; akun yang sudah ada tidak diubah (password, peran, status aktif, dan `must_change_password` tetap dipertahankan). Password untuk akun baru ditentukan sebagai berikut:
-
-- Jika `SEED_ADMIN_PASSWORD` diisi di `.env` sebelum `config:cache`, password tersebut dipakai apa adanya.
-- Jika dikosongkan, seeder membuat password acak dan **menampilkannya di terminal hanya saat akun baru dibuat**. Catat password ini; tidak disimpan di tempat lain.
-
-Akun baru hasil seed memakai `must_change_password = true`, sehingga pemilik akun wajib mengganti password setelah login pertama.
-
-### Database lama (sudah pernah diisi sebelum perbaikan keamanan)
-
-Password bawaan `hipmi2026` **masih bisa dipakai** pada akun lama yang belum di-reset; menjalankan `db:seed` ulang juga tidak mengubah akun yang sudah ada. Password bawaan wajib diganti atau di-reset manual dengan perintah berikut:
+Terminal 2 — Start the frontend development server:
 
 ```bash
-php artisan hipmi:reset-default-passwords --dry-run
-php artisan hipmi:reset-default-passwords
+npm run dev
 ```
 
-Perintah ini hanya menyentuh akun yang masih cocok dengan password bawaan lama. Tanpa `--dry-run`, setiap akun mendapat password acak baru yang ditampilkan di terminal, ditandai wajib ganti password, dan sesi aktifnya dihapus jika `SESSION_DRIVER=database`.
+**10. Open the application**
 
-## Deploy produksi
+Visit the following URL in your browser:
 
-```bash
-composer install --no-dev --optimize-autoloader
-npm install && npm run build
-
-php artisan key:generate --force
-php artisan migrate --force
-php artisan storage:link
-
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+```text
+http://127.0.0.1:8000
 ```
 
-Nilai `SEED_ADMIN_PASSWORD`, `SITE_WHATSAPP`, dan `SITE_EMAIL` didefinisikan di `config/hipmi.php` dan dibaca seeder lewat `config('hipmi.seed.*')`, sehingga diisi di `.env` **sebelum** `php artisan config:cache` (atau jalankan `db:seed` sebelum config di-cache). Setelah cache config aktif, perubahan `.env` tidak terbaca sampai cache dibuat ulang.
+---
 
-Jangan lupa jalankan `hipmi:reset-default-passwords` sekali pada database produksi yang sudah ada (lihat bagian sebelumnya).
+## Project Structure
 
-### Cadangan data
+The project follows Laravel's application structure.
 
-Menu **Pengaturan → Unduh Cadangan** mengekspor konten situs (pengaturan, struktur, program, informasi, galeri, usaha, pengajuan, pendaftaran). Akun admin **tidak ikut** diekspor: berkas cadangan tidak memuat `users`, hash sandi, atau data login. Setelah impor cadangan ke instalasi baru, buat akun admin dengan `php artisan db:seed` lalu ganti password default.
-
-### Environment wajib produksi
-
-```dotenv
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=                 # hasil php artisan key:generate
-APP_URL=https://domain-anda
-SESSION_DRIVER=database
-SESSION_SECURE_COOKIE=true
-DB_BUSY_TIMEOUT=30000    # SQLite: tunggu maksimum 30 detik saat database dikunci
-DB_JOURNAL_MODE=WAL      # SQLite: WAL untuk konkurensi pembaca/penulis yang lebih baik
-SITE_WHATSAPP=           # nomor WhatsApp organisasi, angka saja
-SITE_EMAIL=              # email organisasi
-TRUSTED_PROXIES=         # kosongkan jika tidak ada proxy/load balancer
+```text
+Web-Hipmi-PT-PalComTech/
+│
+├── app/
+│   ├── Livewire/
+│   │   ├── Admin/       # Admin dashboard components
+│   │   └──             # Public-facing components
+│   │
+│   └── Models/          # Application data models
+│
+├── bootstrap/           # Application bootstrapping
+├── config/              # Application configuration
+├── database/
+│   ├── migrations/      # Database migrations
+│   ├── factories/       # Model factories
+│   └── seeders/         # Database seeders
+│
+├── public/              # Public assets
+├── resources/
+│   └── views/           # Blade templates and views
+│
+├── routes/
+│   └── web.php          # Application routes
+│
+├── storage/             # Application storage
+├── tests/               # Automated tests
+│
+├── .env.example         # Environment configuration template
+├── composer.json        # PHP dependencies
+├── package.json         # Frontend dependencies
+└── vite.config.js       # Vite configuration
 ```
 
-`SITE_WHATSAPP` dan `SITE_EMAIL` ditulis ke tabel `settings` saat `db:seed` (dibaca dari config yang dibekukan saat `config:cache`) dan dipakai sebagai kontak publik. Jika dikosongkan, tautan kontak yang bersangkutan tidak ditampilkan.
+---
 
-### Trusted proxy
+## Project Access
 
-Biarkan `TRUSTED_PROXIES` kosong kecuali aplikasi benar-benar berada di belakang proxy. Isi dengan alamat IP proxy yang dipisah koma, misalnya `TRUSTED_PROXIES=10.0.0.5,10.0.0.6`.
+NEXHIP provides two main access areas:
 
-Nilai `TRUSTED_PROXIES=*` **hanya boleh dipakai** jika aplikasi berada di belakang load balancer yang dikontrol sendiri. Dengan `*` atau proxy sembarangan, header `X-Forwarded-For` dari klien bisa dipercaya sehingga pembatasan berbasis IP (antara lain rate limit form publik) dapat dilewati.
+- **Public Website** — Accessible to visitors without administrator authentication.
+- **Admin Dashboard** — Restricted to authorized administrators through the login system.
 
-Isi `TRUSTED_PROXIES` di `.env` **sebelum** menjalankan `php artisan config:cache`. Nilainya dibaca lewat `config/trustedproxy.php` dan dibekukan saat cache config dibuat. Setelah mengubah nilai di `.env`, jalankan ulang `php artisan config:cache` agar perubahan terbaca; selama cache config aktif, perubahan `.env` tidak memengaruhi aplikasi.
+Administrative access is managed through the application's authentication system.
+
+---
+
+## Development
+
+Contributions and improvements are welcome to help NEXHIP evolve.
+
+If you want to contribute:
+
+1. Fork the repository.
+2. Create a new feature branch.
+3. Commit your changes.
+4. Push your branch.
+5. Open a Pull Request for review.
+
+Please ensure that your changes are tested before submitting them.
+
+---
+
+## License
+
+This project is currently maintained as a dedicated platform for HIPMI PT PalComTech.
+
+For further information regarding usage, collaboration, or development, please contact the project maintainers.
+
+---
+
+**NEXHIP — Empowering Student Entrepreneurs Through Digital Innovation.**
