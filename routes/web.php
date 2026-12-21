@@ -22,6 +22,7 @@ use App\Livewire\InformationPage;
 use App\Livewire\Join;
 use App\Livewire\Programs;
 use App\Livewire\Team;
+use App\Models\AuditLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +54,7 @@ Route::redirect('/login', '/admin/login')->name('login');
 Route::get('/admin/login', Login::class)->name('admin.login');
 
 Route::post('/admin/logout', function () {
+    AuditLog::record('LOGOUT', 'AUTH', 'keluar dari panel admin', Auth::user());
     Auth::logout();
     request()->session()->invalidate();
     request()->session()->regenerateToken();
