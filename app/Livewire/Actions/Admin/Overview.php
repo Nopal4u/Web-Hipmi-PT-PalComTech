@@ -15,20 +15,6 @@ use Livewire\Component;
 #[Layout('layouts.admin')]
 class Overview extends Component
 {
-    /** Label divisi yang berwenang, dipakai dialog "Akses Ditolak". */
-    public const MODULE_OWNER = [
-        'businesses'    => 'Divisi Pengembangan UMKM',
-        'submissions'   => 'Divisi Pengembangan UMKM',
-        'gallery'       => 'Divisi Media & Kominfo',
-        'programs'      => 'Divisi Media & Kominfo',
-        'info'          => 'Divisi Media & Kominfo',
-        'team'          => 'Super Admin & Admin Operasional',
-        'registrations' => 'Super Admin & Admin Operasional',
-        'settings'      => 'Super Admin',
-        'accounts'      => 'Super Admin',
-        'audit'         => 'Super Admin',
-    ];
-
     public function mount(): void
     {
         abort_unless(auth()->user()?->canAccess('overview'), 403);
@@ -47,16 +33,22 @@ class Overview extends Component
         $registrationCounts = $statusCounts(Registration::class);
         $programCounts = $statusCounts(Program::class);
 
+        $user = auth()->user();
+        $canSubmissions = (bool) $user?->canAccess('submissions');
+        $canRegistrations = (bool) $user?->canAccess('registrations');
+        $canAudit = (bool) $user?->canAccess('audit');
+        $canPrograms = (bool) $user?->canAccess('programs');
+
         $activeBusinesses = Business::where('is_active', true)->count();
         $totalBusinesses = Business::count();
-        $pendingSubmissions = $submissionCounts['menunggu'] ?? 0;
+        $pendingSubmissionsCount = $submissionCounts['menunggu'] ?? 0;
         $totalSubmissions = BusinessSubmission::count();
         $totalAlbums = GalleryAlbum::count();
         $runningPrograms = $programCounts['berjalan'] ?? 0;
         $totalPrograms = Program::count();
         $activeInfo = Information::where('status', '!=', 'tutup')->count();
         $totalInfo = Information::count();
-        $newRegistrations = $registrationCounts['baru'] ?? 0;
+        $newRegistrationsCount = $registrationCounts['baru'] ?? 0;
         $totalRegistrations = Registration::count();
 
         $statusSeries = function (string $model, array $keys, array $counts): array {
@@ -75,11 +67,11 @@ class Overview extends Component
         $chartData = [
             'overview' => [
                 ['label' => 'Bisnis UMKM', 'total' => $totalBusinesses, 'note' => $activeBusinesses.' aktif'],
-                ['label' => 'Pengajuan', 'total' => $totalSubmissions, 'note' => $pendingSubmissions.' menunggu'],
+                ['label' => 'Pengajuan', 'total' => $totalSubmissions, 'note' => $pendingSubmissionsCount.' menunggu'],
                 ['label' => 'Galeri', 'total' => $totalAlbums, 'note' => 'album dokumentasi'],
                 ['label' => 'Proker', 'total' => $totalPrograms, 'note' => $runningPrograms.' berjalan'],
                 ['label' => 'Informasi', 'total' => $totalInfo, 'note' => $activeInfo.' aktif'],
-                ['label' => 'Pendaftar', 'total' => $totalRegistrations, 'note' => $newRegistrations.' baru'],
+                ['label' => 'Pendaftar', 'total' => $totalRegistrations, 'note' => $newRegistrationsCount.' baru'],
             ],
             'statuses' => [
                 'submissions' => ['title' => 'Pengajuan UMKM'] + $statusSeries(BusinessSubmission::class, ['menunggu', 'disetujui', 'ditolak'], $submissionCounts),
@@ -88,17 +80,53 @@ class Overview extends Component
             ],
         ];
 
-        $modules = [
-            ['route' => 'admin.businesses', 'module' => 'businesses', 'label' => 'Katalog Bisnis UMKM', 'desc' => $activeBusinesses.' aktif dari '.$totalBusinesses.' usaha', 'count' => $totalBusinesses],
-            ['route' => 'admin.submissions', 'module' => 'submissions', 'label' => 'Inbox Pengajuan UMKM', 'desc' => $pendingSubmissions.' menunggu review', 'count' => $totalSubmissions],
-            ['route' => 'admin.gallery', 'module' => 'gallery', 'label' => 'Galeri Kegiatan', 'desc' => $totalAlbums.' album dokumentasi', 'count' => $totalAlbums],
-            ['route' => 'admin.programs', 'module' => 'programs', 'label' => 'Program Kerja', 'desc' => $runningPrograms.' sedang berjalan', 'count' => $totalPrograms],
-            ['route' => 'admin.info', 'module' => 'info', 'label' => 'Informasi & Oprec', 'desc' => $activeInfo.' informasi aktif', 'count' => $totalInfo],
-            ['route' => 'admin.registrations', 'module' => 'registrations', 'label' => 'Inbox Pendaftaran', 'desc' => $newRegistrations > 0 ? $newRegistrations.' pendaftar baru menunggu' : 'Tidak ada pendaftar baru', 'count' => $totalRegistrations],
-            ['route' => 'admin.team', 'module' => 'team', 'label' => 'Struktur Pengurus', 'desc' => 'Susunan pengurus, CV, dan portofolio', 'count' => null],
-            ['route' => 'admin.settings', 'module' => 'settings', 'label' => 'Cadangan Data & Sandi', 'desc' => 'Ekspor, impor, dan ganti kata sandi', 'count' => null],
-        ];
+        $pendingSubmissionQueue = $canSubmissions
+            ? BusinessSubmission::query()
+                ->where('status', 'menunggu')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get()
+            : collect();
 
-        return view('livewire.admin.overview', compact('modules', 'chartData'));
+        $newRegistrationQueue = $canRegistrations
+            ? Registration::query()
+                ->where('status', 'baru')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get()
+            : collect();
+
+        $recentLogs = $canAudit
+            ? AuditLog::query()
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit(6)
+                ->get()
+            : collect();
+
+        $activePrograms = (! $canAudit && $canPrograms)
+            ? Program::with('division')
+                ->whereIn('status', ['berjalan', 'mendatang'])
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->limit(5)
+                ->get()
+            : collect();
+
+        return view('livewire.admin.overview', compact(
+            'chartData',
+            'canSubmissions',
+            'canRegistrations',
+            'canAudit',
+            'canPrograms',
+            'pendingSubmissionQueue',
+            'pendingSubmissionsCount',
+            'newRegistrationQueue',
+            'newRegistrationsCount',
+            'recentLogs',
+            'activePrograms',
+        ));
     }
 }
