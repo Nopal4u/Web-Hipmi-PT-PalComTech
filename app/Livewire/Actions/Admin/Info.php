@@ -42,6 +42,8 @@ class Info extends Component
     public string $statusFilter = 'semua';
     public string $savedAt = '';
 
+    public bool $panelOpen = false;
+
     public function mount(): void
     {
         abort_unless(auth()->user()?->canAccess('info'), 403);
@@ -121,6 +123,7 @@ class Info extends Component
 
         $info = Information::findOrFail($id);
 
+        $this->panelOpen = true;
         $this->editingId = $info->id;
         $this->title = $info->title;
         $this->category = $info->category;
@@ -337,12 +340,24 @@ class Info extends Component
         $this->savedAt = now()->format('H:i:s');
     }
 
+    public function openPanel(): void
+    {
+        $this->resetForm();
+        $this->panelOpen = true;
+    }
+
+    public function closePanel(): void
+    {
+        $this->resetForm();
+    }
+
     public function resetForm(): void
     {
         $this->reset([
             'editingId', 'title', 'date_label', 'summary', 'description',
             'action_url', 'banner', 'bannerFile', 'is_pinned',
         ]);
+        $this->panelOpen = false;
         $this->category = 'Open Recruitment';
         $this->status = 'buka';
         $this->action_label = 'Daftar Sekarang';

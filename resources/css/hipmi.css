@@ -1336,6 +1336,17 @@
       gap: 12px;
     }
 
+    .adm-fsb {
+      display: grid;
+      gap: 12px;
+    }
+
+    #p-admin .mf .adm-fsh {
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid #E2E8F0;
+    }
+
     @media (max-width: 560px) {
       .adm-row2 { grid-template-columns: 1fr; }
     }
