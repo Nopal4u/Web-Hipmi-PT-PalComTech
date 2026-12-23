@@ -2392,6 +2392,54 @@ button.linklike { padding: 0; border: 0; background: none; color: inherit; font:
     @media (max-width: 1180px) { #p-admin .ov-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) { #p-admin .ov-list { grid-template-columns: minmax(0, 1fr); } }
 
+    /* Grafik Ringkasan (Overview) */
+    .ov-charts {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .ov-charts .ov-chart-card { padding: 20px; }
+    .ov-charts .adm-card-h { margin-bottom: 14px; }
+    .ov-charts .adm-card-h h3 { font-size: 15px; }
+    .ov-chart-wrap { position: relative; height: 280px; }
+    .ov-chart-wrap-sm { height: 220px; }
+    .ov-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .ov-tab {
+      padding: 6px 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 999px;
+      background: #fff;
+      color: #64748B;
+      font: 600 11.5px 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      transition: background .18s, color .18s, border-color .18s;
+    }
+    .ov-tab:hover { border-color: #BFDBFE; color: #2563EB; }
+    .ov-tab.on { background: #2563EB; border-color: #2563EB; color: #fff; }
+    .ov-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+    .ov-legend li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475569; }
+    .ov-legend .dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+    .ov-legend .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ov-legend b { font: 600 12px 'JetBrains Mono', monospace; color: #0F172A; }
+    .ov-legend small { width: 34px; text-align: right; font-size: 11px; color: #94A3B8; }
+    .ov-chart-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #94A3B8;
+      pointer-events: none;
+    }
+    .ov-chart-empty[hidden] { display: none; }
+    @media (max-width: 900px) {
+      .ov-charts { grid-template-columns: minmax(0, 1fr); }
+      .ov-chart-wrap { height: 260px; }
+      .ov-chart-wrap-sm { height: 240px; }
+    }
+
     #p-admin .adm-bar { padding: 12px 16px; }
     #p-admin .adm-wrap { border-radius: 16px; }
     #p-admin .adm-bar + .adm-wrap {

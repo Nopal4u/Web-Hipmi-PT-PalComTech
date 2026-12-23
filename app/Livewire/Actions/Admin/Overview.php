@@ -36,17 +36,57 @@ class Overview extends Component
 
     public function render()
     {
+        $statusCounts = fn (string $model): array => $model::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+
+        $submissionCounts = $statusCounts(BusinessSubmission::class);
+        $registrationCounts = $statusCounts(Registration::class);
+        $programCounts = $statusCounts(Program::class);
+
         $activeBusinesses = Business::where('is_active', true)->count();
         $totalBusinesses = Business::count();
-        $pendingSubmissions = BusinessSubmission::where('status', 'menunggu')->count();
+        $pendingSubmissions = $submissionCounts['menunggu'] ?? 0;
         $totalSubmissions = BusinessSubmission::count();
         $totalAlbums = GalleryAlbum::count();
-        $runningPrograms = Program::where('status', 'berjalan')->count();
+        $runningPrograms = $programCounts['berjalan'] ?? 0;
         $totalPrograms = Program::count();
         $activeInfo = Information::where('status', '!=', 'tutup')->count();
         $totalInfo = Information::count();
-        $newRegistrations = Registration::where('status', 'baru')->count();
+        $newRegistrations = $registrationCounts['baru'] ?? 0;
         $totalRegistrations = Registration::count();
+
+        $statusSeries = function (string $model, array $keys, array $counts): array {
+            $series = ['labels' => [], 'values' => [], 'colors' => []];
+
+            foreach ($keys as $key) {
+                $meta = $model::STATUSES[$key] ?? ['label' => $key, 'color' => '#64748B'];
+                $series['labels'][] = $meta['label'];
+                $series['values'][] = $counts[$key] ?? 0;
+                $series['colors'][] = $meta['color'];
+            }
+
+            return $series;
+        };
+
+        $chartData = [
+            'overview' => [
+                ['label' => 'Bisnis UMKM', 'total' => $totalBusinesses, 'note' => $activeBusinesses.' aktif'],
+                ['label' => 'Pengajuan', 'total' => $totalSubmissions, 'note' => $pendingSubmissions.' menunggu'],
+                ['label' => 'Galeri', 'total' => $totalAlbums, 'note' => 'album dokumentasi'],
+                ['label' => 'Proker', 'total' => $totalPrograms, 'note' => $runningPrograms.' berjalan'],
+                ['label' => 'Informasi', 'total' => $totalInfo, 'note' => $activeInfo.' aktif'],
+                ['label' => 'Pendaftar', 'total' => $totalRegistrations, 'note' => $newRegistrations.' baru'],
+            ],
+            'statuses' => [
+                'submissions' => ['title' => 'Pengajuan UMKM'] + $statusSeries(BusinessSubmission::class, ['menunggu', 'disetujui', 'ditolak'], $submissionCounts),
+                'registrations' => ['title' => 'Pendaftaran Anggota'] + $statusSeries(Registration::class, ['baru', 'dihubungi', 'diterima', 'ditolak'], $registrationCounts),
+                'programs' => ['title' => 'Program Kerja'] + $statusSeries(Program::class, ['berjalan', 'selesai', 'mendatang'], $programCounts),
+            ],
+        ];
 
         $modules = [
             ['route' => 'admin.businesses', 'module' => 'businesses', 'label' => 'Katalog Bisnis UMKM', 'desc' => $activeBusinesses.' aktif dari '.$totalBusinesses.' usaha', 'count' => $totalBusinesses],
@@ -59,6 +99,6 @@ class Overview extends Component
             ['route' => 'admin.settings', 'module' => 'settings', 'label' => 'Cadangan Data & Sandi', 'desc' => 'Ekspor, impor, dan ganti kata sandi', 'count' => null],
         ];
 
-        return view('livewire.admin.overview', compact('modules'));
+        return view('livewire.admin.overview', compact('modules', 'chartData'));
     }
 }
