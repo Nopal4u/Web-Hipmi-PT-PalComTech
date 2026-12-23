@@ -2,7 +2,7 @@
   use App\Models\Business;
   use App\Support\Media;
 
-  $prodi = ['Bisnis Digital', 'Sistem Informasi', 'Informatika', 'Manajemen', 'Akuntansi', 'DKV'];
+  $prodi = ['Bisnis Digital', 'Sistem Informasi', 'Informatika'];
 @endphp
 
 <section class="pg on" id="p-umkm" x-data="{ step: 1 }">
