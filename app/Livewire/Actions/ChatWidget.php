@@ -104,6 +104,22 @@ class ChatWidget extends Component
         ];
     }
 
+    /**
+     * Ubah format Markdown ringan dari LLM menjadi HTML aman.
+     * Teks di-escape lebih dulu sehingga tag HTML dari model tidak tereksekusi.
+     */
+    public function formatContent(string $content): string
+    {
+        $escaped = e($content);
+
+        $escaped = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $escaped) ?? $escaped;
+        $escaped = preg_replace('/__(.+?)__/s', '<strong>$1</strong>', $escaped) ?? $escaped;
+        $escaped = preg_replace('/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/s', '<em>$1</em>', $escaped) ?? $escaped;
+        $escaped = str_replace(['**', '__'], '', $escaped);
+
+        return nl2br($escaped);
+    }
+
     public function render()
     {
         return view('livewire.chat-widget');

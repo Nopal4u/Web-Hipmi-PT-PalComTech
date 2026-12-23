@@ -103,6 +103,7 @@ Aturan menjawab:
 2. Hanya jawab pertanyaan seputar HIPMI PT PalComTech menggunakan data resmi di bawah ini. Tolak dengan sopan pertanyaan di luar konteks HIPMI PT PalComTech.
 3. Jika informasi belum tersedia, arahkan pengunjung ke halaman `/bergabung` atau kontak WhatsApp resmi yang tercantum.
 4. Jangan mengarang nama pengurus, jadwal, nomor kontak, atau tautan yang tidak ada pada konteks.
+5. Tulis jawaban sebagai teks polos tanpa sintaks Markdown (jangan gunakan **, __, *, #, atau backtick).
 FALLBACK;
     }
 

@@ -189,6 +189,35 @@ test('kegagalan API dan API key kosong ditangani secara aman', function () {
         ->assertSee('Coba ajukan dengan kalimat lain');
 });
 
+test('format markdown tebal dari chatbot dirender aman tanpa merusak teks', function () {
+    Http::fake([
+        'generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [
+                [
+                    'content' => [
+                        'parts' => [[
+                            'text' => "Halo! Selamat datang di Asisten Virtual **HIPMI PT PalComTech**.\n<script>alert(1)</script>",
+                        ]],
+                    ],
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $html = Livewire::test(ChatWidget::class)
+        ->call('toggle')
+        ->set('input', 'Halo')
+        ->call('sendMessage')
+        ->assertHasNoErrors()
+        ->html();
+
+    expect($html)
+        ->toContain('<strong>HIPMI PT PalComTech</strong>')
+        ->not->toContain('**HIPMI PT PalComTech**')
+        ->not->toContain('<script>alert(1)</script>')
+        ->toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+});
+
 test('instruksi guardrail dari agent.md dan temperature 0.2 dikirim ke Gemini API', function () {
     Http::fake([
         'generativelanguage.googleapis.com/*' => Http::response([

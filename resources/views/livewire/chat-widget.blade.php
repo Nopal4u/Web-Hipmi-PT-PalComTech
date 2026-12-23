@@ -44,7 +44,7 @@
             wire:key="chat-msg-{{ $idx }}"
             class="hipmi-chat-bubble {{ $msg['role'] === 'user' ? 'is-user' : 'is-bot' }}"
           >
-            {!! nl2br(e($msg['content'])) !!}
+            {!! $this->formatContent($msg['content']) !!}
           </div>
         @endforeach
 
