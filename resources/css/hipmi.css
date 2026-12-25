@@ -649,6 +649,7 @@
     /* 3.4 Kotak usaha & jurusan (HIPMI badge): 2 baris dalam satu kotak */
     .tm-bz {
       display: grid; gap: 6px; min-width: 0;
+      min-height: calc(2.7em + 24px); align-content: start;
       margin-top: 8px; padding: 8px 12px;
       background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
       font-size: 12px; font-weight: 500; color: #334155; line-height: 1.35;
@@ -660,8 +661,7 @@
     .tm-bz .kosong svg { color: #CBD5E1; }
 
     /* 3.5 Area aksi: pemisah tipis, tautan CV & portofolio, ikon sosial 30x30 */
-    .tm-act { margin-top: auto; padding-top: 12px; border-top: 1px solid #F1F5F9; display: grid; gap: 10px; }
-    .tm-act-up { margin-top: 0; }
+    .tm-act { margin-top: auto; padding-top: 12px; border-top: 1px solid #F1F5F9; display: grid; grid-template-rows: minmax(20px, auto) 30px; gap: 10px; }
     .tm-cv {
       justify-self: start; display: inline-flex; align-items: center; gap: 4px;
       font-size: 12.5px; font-weight: 700; color: #2563EB;
@@ -670,7 +670,7 @@
     }
     .tm-cv:hover, .tm-cv:focus-visible { text-decoration-color: currentColor; }
     .tm-cv.kosong { color: #94A3B8; font-weight: 500; text-decoration: none; cursor: default; }
-    .tm-so { display: flex; gap: 8px; }
+    .tm-so { grid-row: 2; display: flex; gap: 8px; min-height: 30px; }
     .tm-so a {
       --k: #2563EB;
       display: grid; place-items: center; width: 30px; height: 30px;
@@ -683,8 +683,8 @@
     .tm-so a:hover { color: #fff; background: var(--k); border-color: var(--k); transform: translateY(-2px); }
     .tm-so svg { width: 15px; height: 15px; }
     /* Keahlian (abu-abu kecil di bawah jabatan) & tautan teks CV / portofolio */
-    .tm-kh { margin-top: 2px; font-size: 12px; font-weight: 500; color: #64748B; line-height: 1.35; overflow-wrap: anywhere; }
-    .tm-lks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .tm-kh { margin-top: 2px; min-height: 1.35em; font-size: 12px; font-weight: 500; color: #64748B; line-height: 1.35; overflow-wrap: anywhere; }
+    .tm-lks { grid-row: 1; display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 20px; }
 
     @media (prefers-reduced-motion: reduce) {
       .tm, .tm-ph, .tm-ph img, .tm-ph .ini { animation: none; transition: none; }

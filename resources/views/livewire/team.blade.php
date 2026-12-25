@@ -40,9 +40,7 @@
           <div class="tm-in">
             <h3>{{ $member->name }}</h3>
             <p class="tm-r">{{ $member->position }}</p>
-            @if (! $isDosen && $member->expertise)
-              <p class="tm-kh">{{ $member->expertise }}</p>
-            @endif
+            <p class="tm-kh" @if ($isDosen || ! $member->expertise) aria-hidden="true" @endif>{{ $isDosen ? '' : $member->expertise }}</p>
 
             @php
               $rows = $isDosen
@@ -80,7 +78,7 @@
             @endphp
 
             @if ($links->isNotEmpty() || $socials->isNotEmpty())
-              <div class="tm-act {{ $links->isEmpty() ? 'tm-act-up' : '' }}">
+              <div class="tm-act">
                 @if ($links->isNotEmpty())
                   <div class="tm-lks">
                     @foreach ($links as $link)
