@@ -851,6 +851,19 @@
       margin-top: 20px;
     }
 
+    /* Lapor bug */
+    .rb-form { display: grid; gap: 14px; margin-top: 20px; }
+    .rb-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+    .rb-form label > small { font-weight: 400; color: var(--mut); }
+    .rb-form .rb-err { color: #B91C1C; font-weight: 500; }
+    .rb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rb-loading { font-size: 12px; font-weight: 400; color: var(--mut); }
+    .rb-ok { text-align: center; }
+    .rb-ok .tag { margin-bottom: 10px; }
+    .rb-ok p { margin-top: 8px; color: #475569; }
+    .rb-ok-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    @media (max-width: 600px) { .rb-row { grid-template-columns: 1fr; } }
+
     input,
     textarea {
       width: 100%;
@@ -2422,6 +2435,23 @@ button.linklike { padding: 0; border: 0; background: none; color: inherit; font:
     #p-admin .mc-card .s { margin-top: 6px; }
     @media (max-width: 900px) { #p-admin .adm-met { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) { #p-admin .adm-met { grid-template-columns: minmax(0, 1fr); } }
+
+    /* Tiket laporan bug */
+    #p-admin .adm-met.tk-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tk-detail { margin-bottom: 16px; }
+    .tk-sub { font-size: 12px; color: var(--mut); }
+    .tk-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; margin: 14px 0; }
+    .tk-meta > div { display: grid; gap: 3px; min-width: 0; }
+    .tk-meta small, .tk-desc > small, .tk-shot > small { font: 600 10px 'JetBrains Mono', monospace; letter-spacing: .06em; color: #94A3B8; }
+    .tk-meta b, .tk-meta span { font-size: 12.5px; color: #0F172A; overflow-wrap: anywhere; }
+    .tk-desc { margin: 14px 0; }
+    .tk-desc p { margin-top: 4px; font-size: 13px; line-height: 1.55; color: #334155; white-space: pre-line; overflow-wrap: anywhere; }
+    .tk-shot { margin: 14px 0; }
+    .tk-shot a { display: inline-block; margin-top: 6px; }
+    .tk-shot img { display: block; max-width: 100%; max-height: 280px; border: 1px solid #E2E8F0; border-radius: 10px; object-fit: contain; background: #F8FAFC; }
+    .tk-form { display: grid; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E2E8F0; }
+    @media (max-width: 900px) { #p-admin .adm-met.tk-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { #p-admin .adm-met.tk-kpi { grid-template-columns: minmax(0, 1fr); } }
 
     /* Grafik Ringkasan (Overview) */
     .ov-charts {

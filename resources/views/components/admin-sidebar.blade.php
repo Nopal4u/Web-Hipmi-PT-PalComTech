@@ -1,4 +1,5 @@
 @php
+  use App\Models\BugTicket;
   use App\Models\Business;
   use App\Models\BusinessSubmission;
   use App\Models\GalleryAlbum;
@@ -12,6 +13,7 @@
   $activeInfo = Information::where('status', '!=', 'tutup')->count();
   $businessCount = Business::count();
   $galleryCount = GalleryAlbum::count();
+  $newTickets = $user?->canAccess('tickets') ? BugTicket::where('status', 'baru')->count() : 0;
 
   $items = [
       [
@@ -78,6 +80,15 @@
           'new' => $newRegistrations > 0,
       ],
       [
+          'route' => 'admin.tickets',
+          'module' => 'tickets',
+          'label' => 'Tiket Bug',
+          'wew' => 'Super Admin & Admin Operasional',
+          'icon' => '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+          'badge' => $newTickets,
+          'new' => $newTickets > 0,
+      ],
+      [
           'route' => 'admin.settings',
           'module' => 'settings',
           'label' => 'Cadangan Data',
@@ -99,6 +110,12 @@
           'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
       ],
   ];
+
+  // Menu tiket hanya untuk role berwenang, bukan sebagai item terkunci.
+  $items = array_values(array_filter(
+      $items,
+      fn ($item) => $item['module'] !== 'tickets' || $user?->canAccess('tickets')
+  ));
 @endphp
 
 <aside class="adm-side" id="adm-side" aria-label="Navigasi admin">

@@ -29,6 +29,7 @@ class User extends Authenticatable
         'programs'      => ['super_admin', 'admin_operasional', 'admin_media'],
         'info'          => ['super_admin', 'admin_operasional', 'admin_media'],
         'registrations' => ['super_admin', 'admin_operasional'],
+        'tickets'       => ['super_admin', 'admin_operasional'],
         'team'          => ['super_admin', 'admin_operasional'],
         'settings'      => ['super_admin'],
         'accounts'      => ['super_admin'],

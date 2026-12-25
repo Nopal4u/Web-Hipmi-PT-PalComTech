@@ -8,6 +8,7 @@
       'admin.info'          => 'Informasi & Oprec',
       'admin.team'          => 'Struktur Pengurus',
       'admin.registrations' => 'Inbox Pendaftaran',
+      'admin.tickets'       => 'Tiket Bug',
       'admin.settings'      => 'Cadangan Data',
       'admin.accounts'      => 'Manajemen Akun Admin',
       'admin.audit'         => 'Audit Activity Log',

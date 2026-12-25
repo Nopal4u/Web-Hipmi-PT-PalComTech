@@ -14,6 +14,7 @@ use App\Livewire\Admin\Registrations;
 use App\Livewire\Admin\Settings;
 use App\Livewire\Admin\Submissions;
 use App\Livewire\Admin\Team as AdminTeam;
+use App\Livewire\Admin\Tickets;
 use App\Livewire\Businesses;
 use App\Livewire\Divisions;
 use App\Livewire\Gallery;
@@ -21,6 +22,7 @@ use App\Livewire\Home;
 use App\Livewire\InformationPage;
 use App\Livewire\Join;
 use App\Livewire\Programs;
+use App\Livewire\ReportBug;
 use App\Livewire\Team;
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +43,7 @@ Route::get('/informasi', InformationPage::class)->name('information');
 Route::get('/galeri', Gallery::class)->name('gallery');
 Route::get('/bisnis-umkm', Businesses::class)->name('businesses');
 Route::get('/bergabung', Join::class)->name('join');
+Route::get('/lapor-bug', ReportBug::class)->name('report-bug');
 
 /*
 |--------------------------------------------------------------------------
@@ -76,6 +79,7 @@ Route::middleware(['auth', 'auth.session'])->prefix('admin')->name('admin.')->gr
     Route::get('/bisnis-umkm', AdminBusinesses::class)->name('businesses');
     Route::get('/pengajuan', Submissions::class)->name('submissions');
     Route::get('/pendaftaran', Registrations::class)->name('registrations');
+    Route::get('/tiket', Tickets::class)->name('tickets');
     Route::get('/struktur', AdminTeam::class)->name('team');
     Route::get('/akun', Accounts::class)->name('accounts');
     Route::get('/audit', Audit::class)->name('audit');

@@ -21,6 +21,7 @@
     @if ($whatsapp && $whatsapp !== '62000000000')
       <span><b>WhatsApp</b> <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">Hubungi sekretariat</a></span>
     @endif
+    <span><b>Lapor Bug</b> <a href="{{ route('report-bug') }}" wire:navigate>Kirim laporan kendala</a></span>
   </div>
 
   <div class="w">
