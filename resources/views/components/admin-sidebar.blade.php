@@ -5,6 +5,7 @@
   use App\Models\GalleryAlbum;
   use App\Models\Information;
   use App\Models\Registration;
+  use Illuminate\Support\Facades\Schema;
 
   $user = auth()->user();
 
@@ -13,7 +14,9 @@
   $activeInfo = Information::where('status', '!=', 'tutup')->count();
   $businessCount = Business::count();
   $galleryCount = GalleryAlbum::count();
-  $newTickets = $user?->canAccess('tickets') ? BugTicket::where('status', 'baru')->count() : 0;
+  $newTickets = $user?->canAccess('tickets') && Schema::hasTable('bug_tickets')
+      ? BugTicket::where('status', 'baru')->count()
+      : 0;
 
   $items = [
       [
