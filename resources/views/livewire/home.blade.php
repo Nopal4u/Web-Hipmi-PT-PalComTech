@@ -22,11 +22,52 @@
         <p class="lead">HIPMI PT PalComTech adalah wadah kolaboratif mahasiswa Institut Teknologi dan Bisnis PalComTech untuk mentransformasi ide kreatif menjadi bisnis nyata yang scalable. Kami memadukan jiwa wirausaha tangguh dengan pemanfaatan teknologi modern — didukung mentoring langsung dari pengusaha senior BPC HIPMI, akses pasar, dan ekosistem kampus yang suportif.</p>
       </div>
 
-      <div class="met">
-        <div><b data-n="{{ $metrics['members'] }}">0</b><span>Anggota mahasiswa &amp; founder</span></div>
-        <div><b data-n="{{ $metrics['divisions'] }}">0</b><span>Divisi strategis</span></div>
-        <div><b data-n="{{ $metrics['programs'] }}">0</b><span>Program kerja &amp; workshop</span></div>
-        <div><b data-n="{{ $metrics['businesses'] }}">0</b><span>Usaha anggota aktif</span></div>
+      @php
+        $bentoStats = [
+            [
+                'value' => $metrics['members'],
+                'label' => 'Anggota mahasiswa & founder',
+                'sub'   => 'Aktif berkarya di kampus',
+                'color' => '#2563EB',
+                'icon'  => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            ],
+            [
+                'value' => $metrics['divisions'],
+                'label' => 'Divisi strategis',
+                'sub'   => 'Kaderisasi hingga UMKM',
+                'color' => '#8B5CF6',
+                'icon'  => '<path d="M4 6h16M4 12h16M4 18h10"/>',
+            ],
+            [
+                'value' => $metrics['programs'],
+                'label' => 'Program kerja & workshop',
+                'sub'   => 'Agenda tahun kepengurusan',
+                'color' => '#F59E0B',
+                'icon'  => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+            ],
+            [
+                'value' => $metrics['businesses'],
+                'label' => 'Usaha anggota aktif',
+                'sub'   => 'Terverifikasi di katalog',
+                'color' => '#10B981',
+                'icon'  => '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+            ],
+        ];
+      @endphp
+
+      <div class="met met-bento">
+        @foreach ($bentoStats as $stat)
+          <div class="met-card" style="--mc:{{ $stat['color'] }}">
+            <div class="met-info">
+              <b data-n="{{ $stat['value'] }}">0</b>
+              <span class="met-lbl">{{ $stat['label'] }}</span>
+              <small class="met-sub">{{ $stat['sub'] }}</small>
+            </div>
+            <span class="met-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{!! $stat['icon'] !!}</svg>
+            </span>
+          </div>
+        @endforeach
       </div>
 
     </div>

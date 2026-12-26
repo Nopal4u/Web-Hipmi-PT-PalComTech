@@ -385,38 +385,86 @@
       margin-top: 28px;
     }
 
-    /* Kotak angka (metrik) */
-    .met {
+    /* Kotak angka (metrik) — Bento Ikon */
+    .met.met-bento {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      padding: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
       border-radius: 20px;
-      background: rgba(255, 255, 255, .7);
-      backdrop-filter: blur(10px);
+      background: var(--bg2);
       border: 1px solid var(--line);
       box-shadow: var(--sh);
     }
 
-    .met div {
+    .met-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
       padding: 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #fff;
       border: 1px solid var(--line);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
 
-    .met b {
-      display: block;
-      font: 500 34px 'JetBrains Mono', monospace;
-      color: var(--blue);
-      letter-spacing: -.04em;
+    .met-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--mc) 35%, var(--line));
+      box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--mc) 35%, transparent);
     }
 
-    .met span {
+    .met-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .met-card b {
       display: block;
-      font-size: 12.5px;
-      line-height: 1.3;
+      font: 800 30px/1.1 'Plus Jakarta Sans', sans-serif;
+      color: color-mix(in srgb, var(--mc) 68%, #0F172A);
+    }
+
+    .met-lbl {
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .met-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 11.5px;
+      line-height: 1.35;
       color: var(--mut);
+    }
+
+    .met-ic {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: var(--mc);
+      background: color-mix(in srgb, var(--mc) 12%, transparent);
+    }
+
+    .met-ic svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .met.met-bento {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* Teks berjalan (ticker) */
@@ -2326,6 +2374,12 @@
 
       #menu {
         display: flex;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .hg {
+        grid-template-columns: 1fr;
       }
     }
 
