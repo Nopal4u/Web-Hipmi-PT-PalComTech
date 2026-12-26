@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
+use App\Support\XlsxExport;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -29,36 +30,33 @@ class Audit extends Component
 
         abort_unless(auth()->user()?->isSuperAdmin(), 403);
 
-        $logs = $this->filteredQuery()->latest()->limit(5000)->get();
+        $rows = $this->filteredQuery()
+            ->latest()
+            ->limit(5000)
+            ->get()
+            ->values()
+            ->map(fn (AuditLog $log, int $index) => [
+                $index + 1,
+                XlsxExport::localDateTime($log->created_at),
+                $log->actor,
+                $log->action,
+                $log->module,
+                $log->description,
+            ]);
 
-        return response()->streamDownload(function () use ($logs) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Waktu (WIB)', 'Aktor', 'Aksi', 'Modul', 'Keterangan']);
-
-            foreach ($logs as $log) {
-                fputcsv($out, [
-                    $log->created_at
-                        ? $log->created_at->copy()->timezone(config('app.display_timezone'))->format('Y-m-d H:i:s').' WIB'
-                        : '',
-                    $this->csvText($log->actor),
-                    $this->csvText($log->action),
-                    $this->csvText($log->module),
-                    $this->csvText($log->description),
-                ]);
-            }
-
-            fclose($out);
-        }, 'audit-log-hipmi-'.now()->format('Ymd_His').'.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
-    }
-
-    protected function csvText($value): string
-    {
-        $text = (string) ($value ?? '');
-
-        return preg_match('/^[=+\-@\t\r]/', $text) ? "'".$text : $text;
+        return XlsxExport::download(
+            'audit-log-hipmi-'.now()->format('Ymd_His').'.xlsx',
+            'Audit Log',
+            [
+                ['label' => 'No', 'width' => 5],
+                ['label' => 'Waktu (WIB)', 'width' => 24],
+                ['label' => 'Aktor', 'width' => 22],
+                ['label' => 'Aksi', 'width' => 14],
+                ['label' => 'Modul', 'width' => 18],
+                ['label' => 'Keterangan', 'width' => 60, 'wrap' => true],
+            ],
+            $rows
+        );
     }
 
     protected function filteredQuery()

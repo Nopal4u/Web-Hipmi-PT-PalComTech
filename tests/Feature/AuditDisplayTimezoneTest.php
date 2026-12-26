@@ -38,19 +38,19 @@ test('halaman audit menampilkan waktu dalam WIB tanpa mengubah data UTC', functi
     expect(DB::table('audit_logs')->first()->created_at)->toBe('2026-11-28 03:00:00');
 });
 
-test('ekspor CSV audit memberi label WIB dan waktu setempat', function () {
+test('ekspor Excel audit memberi label WIB dan waktu setempat', function () {
     auditLogAtThreeUtc();
     $this->actingAs(auditAdmin());
 
     $response = (new Audit())->export();
+    $entries = xlsxFromResponse($response);
+    $sheet = $entries['xl/worksheets/sheet1.xml'];
 
-    ob_start();
-    $response->sendContent();
-    $csv = ob_get_clean();
-
-    expect($csv)->toContain('Waktu (WIB)')
-        ->and($csv)->toContain('2026-11-28 10:00:00 WIB')
-        ->and($csv)->not->toContain('2026-11-28 03:00:00');
+    expect($response->headers->get('content-type'))->toContain('spreadsheetml.sheet')
+        ->and($response->headers->get('content-disposition'))->toContain('.xlsx')
+        ->and($sheet)->toContain('Waktu (WIB)')
+        ->and($sheet)->toContain('2026-11-28 10:00:00 WIB')
+        ->and($sheet)->not->toContain('2026-11-28 03:00:00');
 
     expect(DB::table('audit_logs')->first()->created_at)->toBe('2026-11-28 03:00:00');
 });

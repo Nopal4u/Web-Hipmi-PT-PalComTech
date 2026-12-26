@@ -44,7 +44,43 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Baca isi file .xlsx (arsip zip) tanpa bergantung pada ekstensi zip PHP.
+ *
+ * @return array<string, string>
+ */
+function xlsxEntries(string $binary): array
 {
-    // ..
+    $entries = [];
+    $offset = 0;
+
+    while (substr($binary, $offset, 4) === "PK\x03\x04") {
+        $header = unpack(
+            'vversion/vflags/vmethod/vtime/vdate/Vcrc/Vcompressed/Vuncompressed/vnameLen/vextraLen',
+            substr($binary, $offset + 4, 26)
+        );
+
+        $name = substr($binary, $offset + 30, $header['nameLen']);
+        $dataOffset = $offset + 30 + $header['nameLen'] + $header['extraLen'];
+        $data = substr($binary, $dataOffset, $header['compressed']);
+
+        if ($header['method'] === 8) {
+            $data = gzinflate($data);
+        }
+
+        $entries[$name] = $data;
+        $offset = $dataOffset + $header['compressed'];
+    }
+
+    return $entries;
+}
+
+/** @return array<string, string> */
+function xlsxFromResponse($response): array
+{
+    ob_start();
+    $response->sendContent();
+    $binary = ob_get_clean();
+
+    return xlsxEntries($binary);
 }

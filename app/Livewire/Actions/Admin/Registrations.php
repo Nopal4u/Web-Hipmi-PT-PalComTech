@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Livewire\Concerns\AuthorizesModule;
 use App\Models\AuditLog;
 use App\Models\Registration;
+use App\Support\XlsxExport;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -77,49 +78,51 @@ class Registrations extends Component
     {
         $this->authorizeModule('registrations');
 
-        AuditLog::record('EXPORT', 'PENDAFTARAN', 'mengunduh data pendaftar sebagai CSV');
+        AuditLog::record('EXPORT', 'PENDAFTARAN', 'mengunduh data pendaftar sebagai Excel');
 
-        $registrations = Registration::latest()->get();
+        $rows = $this->filteredQuery()
+            ->latest()
+            ->get()
+            ->values()
+            ->map(fn (Registration $registration, int $index) => [
+                $index + 1,
+                XlsxExport::localDateTime($registration->created_at),
+                $registration->name,
+                $registration->study_program,
+                $registration->whatsapp,
+                $registration->motivation,
+                $registration->statusLabel(),
+            ]);
 
-        return response()->streamDownload(function () use ($registrations) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Waktu daftar', 'Nama', 'Prodi / Angkatan', 'WhatsApp', 'Motivasi', 'Status']);
-
-            foreach ($registrations as $registration) {
-                fputcsv($out, [
-                    $registration->created_at?->format('Y-m-d H:i:s'),
-                    $this->csvText($registration->name),
-                    $this->csvText($registration->study_program),
-                    $this->csvText($registration->whatsapp),
-                    $this->csvText($registration->motivation),
-                    $this->csvText($registration->statusLabel()),
-                ]);
-            }
-
-            fclose($out);
-        }, 'pendaftar-hipmi-'.now()->format('Ymd_His').'.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return XlsxExport::download(
+            'pendaftar-hipmi-'.now()->format('Ymd_His').'.xlsx',
+            'Pendaftar',
+            [
+                ['label' => 'No', 'width' => 5],
+                ['label' => 'Waktu Daftar (WIB)', 'width' => 22],
+                ['label' => 'Nama', 'width' => 26],
+                ['label' => 'Program Studi & Angkatan', 'width' => 30, 'wrap' => true],
+                ['label' => 'WhatsApp', 'width' => 16, 'text' => true],
+                ['label' => 'Motivasi', 'width' => 50, 'wrap' => true],
+                ['label' => 'Status Seleksi', 'width' => 16],
+            ],
+            $rows
+        );
     }
 
-    protected function csvText($value): string
+    protected function filteredQuery()
     {
-        $text = (string) ($value ?? '');
-
-        return preg_match('/^[=+\-@\t\r]/', $text) ? "'".$text : $text;
-    }
-
-    public function render()
-    {
-        $registrations = Registration::query()
+        return Registration::query()
             ->when($this->search !== '', fn ($query) => $query->where(function ($query) {
                 $query->where('name', 'like', '%'.$this->search.'%')
                     ->orWhere('study_program', 'like', '%'.$this->search.'%');
             }))
-            ->when($this->statusFilter !== 'semua', fn ($query) => $query->where('status', $this->statusFilter))
-            ->latest()
-            ->paginate(25);
+            ->when($this->statusFilter !== 'semua', fn ($query) => $query->where('status', $this->statusFilter));
+    }
+
+    public function render()
+    {
+        $registrations = $this->filteredQuery()->latest()->paginate(25);
 
         return view('livewire.admin.registrations', [
             'registrations' => $registrations,

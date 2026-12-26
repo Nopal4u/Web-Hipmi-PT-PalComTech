@@ -9,6 +9,7 @@ use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
 use App\Support\Media;
 use App\Support\Rules;
+use App\Support\XlsxExport;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -323,58 +324,63 @@ class Submissions extends Component
     {
         $this->authorizeModule('submissions');
 
-        AuditLog::record('EXPORT', 'PENGAJUAN', 'mengunduh data pengajuan sebagai CSV');
+        AuditLog::record('EXPORT', 'PENGAJUAN', 'mengunduh data pengajuan sebagai Excel');
 
-        $submissions = BusinessSubmission::latest()->get();
-
-        return response()->streamDownload(function () use ($submissions) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [
-                'Tanggal', 'Nama brand', 'Kategori', 'Deskripsi', 'Founder', 'NIM',
-                'Program studi', 'Angkatan', 'WhatsApp', 'Instagram', 'Status kurasi', 'Jumlah foto',
+        $rows = $this->filteredQuery()
+            ->latest()
+            ->get()
+            ->values()
+            ->map(fn (BusinessSubmission $submission, int $index) => [
+                $index + 1,
+                XlsxExport::localDateTime($submission->created_at),
+                $submission->brand,
+                $submission->category,
+                $submission->description,
+                $submission->founder,
+                $submission->nim,
+                $submission->study_program,
+                $submission->year,
+                $submission->whatsapp,
+                $submission->instagram,
+                $submission->statusLabel(),
+                count($submission->photos ?? []),
             ]);
 
-            foreach ($submissions as $submission) {
-                fputcsv($out, [
-                    $submission->created_at?->format('Y-m-d H:i:s'),
-                    $this->csvText($submission->brand),
-                    $this->csvText($submission->category),
-                    $this->csvText($submission->description),
-                    $this->csvText($submission->founder),
-                    $this->csvText($submission->nim),
-                    $this->csvText($submission->study_program),
-                    $this->csvText($submission->year),
-                    $this->csvText($submission->whatsapp),
-                    $this->csvText($submission->instagram),
-                    $this->csvText($submission->statusLabel()),
-                    count($submission->photos ?? []),
-                ]);
-            }
-
-            fclose($out);
-        }, 'pengajuan-umkm-hipmi-'.now()->format('Ymd_His').'.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return XlsxExport::download(
+            'pengajuan-umkm-hipmi-'.now()->format('Ymd_His').'.xlsx',
+            'Pengajuan UMKM',
+            [
+                ['label' => 'No', 'width' => 5],
+                ['label' => 'Tanggal (WIB)', 'width' => 22],
+                ['label' => 'Nama Brand', 'width' => 26],
+                ['label' => 'Kategori', 'width' => 20],
+                ['label' => 'Deskripsi', 'width' => 46, 'wrap' => true],
+                ['label' => 'Founder', 'width' => 24],
+                ['label' => 'NIM', 'width' => 14, 'text' => true],
+                ['label' => 'Program Studi', 'width' => 26, 'wrap' => true],
+                ['label' => 'Angkatan', 'width' => 10, 'text' => true],
+                ['label' => 'WhatsApp', 'width' => 16, 'text' => true],
+                ['label' => 'Instagram', 'width' => 20],
+                ['label' => 'Status Kurasi', 'width' => 20],
+                ['label' => 'Jumlah Foto', 'width' => 12],
+            ],
+            $rows
+        );
     }
 
-    protected function csvText($value): string
+    protected function filteredQuery()
     {
-        $text = (string) ($value ?? '');
-
-        return preg_match('/^[=+\-@\t\r]/', $text) ? "'".$text : $text;
-    }
-
-    public function render()
-    {
-        $submissions = BusinessSubmission::query()
+        return BusinessSubmission::query()
             ->when($this->search !== '', fn ($query) => $query->where(function ($query) {
                 $query->where('brand', 'like', '%'.$this->search.'%')
                     ->orWhere('founder', 'like', '%'.$this->search.'%');
             }))
-            ->when($this->statusFilter !== 'semua', fn ($query) => $query->where('status', $this->statusFilter))
-            ->latest()
-            ->paginate(25);
+            ->when($this->statusFilter !== 'semua', fn ($query) => $query->where('status', $this->statusFilter));
+    }
+
+    public function render()
+    {
+        $submissions = $this->filteredQuery()->latest()->paginate(25);
 
         $reviewing = $this->reviewingId
             ? BusinessSubmission::find($this->reviewingId)

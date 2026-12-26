@@ -20,7 +20,7 @@
   </select>
   <span class="sp" style="flex:1"></span>
   <button class="btn o" type="button" wire:click="export" wire:loading.attr="disabled" wire:target="export">
-    <span wire:loading.remove wire:target="export">Ekspor CSV (Excel)</span>
+    <span wire:loading.remove wire:target="export">Ekspor Excel (.xlsx)</span>
     <span wire:loading wire:target="export">Menyiapkan…</span>
   </button>
   <span class="mono" style="font-size:12px;color:var(--mut)">{{ $registrations->count() }} pendaftar</span>
