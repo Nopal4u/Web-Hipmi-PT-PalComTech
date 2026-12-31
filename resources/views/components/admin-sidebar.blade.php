@@ -145,6 +145,7 @@
       @else
         <a href="{{ route($item['route']) }}"
            class="{{ request()->routeIs($item['route']) ? 'on' : '' }}"
+           @if (request()->routeIs($item['route'])) aria-current="page" @endif
            title="{{ $item['label'] }}"
            wire:navigate>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

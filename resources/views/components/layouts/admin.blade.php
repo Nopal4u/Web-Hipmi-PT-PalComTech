@@ -132,12 +132,12 @@
 
       <x-admin-sidebar />
 
-      <div class="adm-ovl" onclick="document.getElementById('p-admin').classList.remove('nav-open')"></div>
+      <div class="adm-ovl" aria-hidden="true"></div>
 
       <div class="adm-main">
         <div class="adm-top">
           <button class="adm-burger" type="button" aria-label="Buka menu admin"
-                  onclick="document.getElementById('p-admin').classList.add('nav-open')">
+                  aria-controls="adm-side" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <button id="adm-sidebar-toggle" class="sbtn adm-collapse-btn" type="button"

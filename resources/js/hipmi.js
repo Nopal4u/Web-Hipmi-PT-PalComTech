@@ -968,6 +968,173 @@
     });
   };
 
+  /* ---------- panel admin: sidebar mobile & drawer aksesibel ---------- */
+
+  const focusableIn = (root) => Array.from(root.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )).filter((el) => el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden');
+
+  const trapFocusIn = (event, root) => {
+    if (event.key !== 'Tab') return;
+
+    const items = focusableIn(root);
+    if (!items.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = items[0];
+    const last = items[items.length - 1];
+
+    if (!root.contains(document.activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  let adminNavReturnFocus = null;
+  let adminDrawerOpen = null;
+  let adminDrawerReturnFocus = null;
+
+  const syncAdminScrollLock = () => {
+    const navOpen = !!document.querySelector('#p-admin.nav-open');
+    const drawerOpen = !!document.querySelector('.mf.open');
+    document.body.classList.toggle('adm-scroll-lock', navOpen || drawerOpen);
+  };
+
+  const adminNavParts = () => ({
+    root: document.getElementById('p-admin'),
+    side: document.getElementById('adm-side'),
+    burger: document.querySelector('.adm-burger'),
+    overlay: document.querySelector('.adm-ovl'),
+  });
+
+  const closeAdminNav = (restoreFocus = false) => {
+    const { root, burger } = adminNavParts();
+    if (!root || !root.classList.contains('nav-open')) return;
+
+    root.classList.remove('nav-open');
+    if (burger) {
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Buka menu admin');
+    }
+    syncAdminScrollLock();
+
+    if (restoreFocus && adminNavReturnFocus && adminNavReturnFocus.isConnected) {
+      adminNavReturnFocus.focus({ preventScroll: true });
+    }
+    adminNavReturnFocus = null;
+  };
+
+  const openAdminNav = () => {
+    const { root, side, burger } = adminNavParts();
+    if (!root || !side) return;
+
+    adminNavReturnFocus = document.activeElement;
+    root.classList.add('nav-open');
+    if (burger) {
+      burger.setAttribute('aria-expanded', 'true');
+      burger.setAttribute('aria-label', 'Tutup menu admin');
+    }
+    syncAdminScrollLock();
+
+    const target = side.querySelector('a.on') || focusableIn(side)[0];
+    if (target) target.focus({ preventScroll: true });
+  };
+
+  const bindAdminNav = () => {
+    const { root, side, burger, overlay } = adminNavParts();
+    if (!root || !side || !burger) return;
+
+    if (burger.dataset.navBound !== '1') {
+      burger.dataset.navBound = '1';
+      burger.addEventListener('click', () => {
+        if (root.classList.contains('nav-open')) closeAdminNav(true);
+        else openAdminNav();
+      });
+    }
+
+    if (overlay && overlay.dataset.navBound !== '1') {
+      overlay.dataset.navBound = '1';
+      overlay.addEventListener('click', () => closeAdminNav(true));
+    }
+
+    if (side.dataset.navBound !== '1') {
+      side.dataset.navBound = '1';
+      side.addEventListener('click', (event) => {
+        if (event.target.closest('a[href]')) closeAdminNav(false);
+      });
+    }
+
+    if (!root.classList.contains('nav-open')) {
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  const syncAdminDrawer = () => {
+    const drawer = document.querySelector('.mf.open');
+
+    if (drawer && drawer !== adminDrawerOpen) {
+      adminDrawerOpen = drawer;
+      const active = document.activeElement;
+      if (active && active !== document.body && !drawer.contains(active)) {
+        adminDrawerReturnFocus = active;
+      }
+      syncAdminScrollLock();
+
+      const field = drawer.querySelector('input:not([type=hidden]):not([type=file]), select, textarea');
+      const target = field || focusableIn(drawer)[0];
+      if (target) target.focus({ preventScroll: true });
+    } else if (!drawer && adminDrawerOpen) {
+      adminDrawerOpen = null;
+      syncAdminScrollLock();
+      if (adminDrawerReturnFocus && adminDrawerReturnFocus.isConnected) {
+        adminDrawerReturnFocus.focus({ preventScroll: true });
+      }
+      adminDrawerReturnFocus = null;
+    } else {
+      syncAdminScrollLock();
+    }
+  };
+
+  const observeAdminDrawer = () => {
+    if (document.documentElement.dataset.adminDrawerObserved === '1' || !document.body) return;
+    document.documentElement.dataset.adminDrawerObserved = '1';
+
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === 'attributes' && mutation.target.classList && mutation.target.classList.contains('mf')) {
+          syncAdminDrawer();
+          return;
+        }
+
+        const nodes = mutation.type === 'childList'
+          ? [...mutation.addedNodes, ...mutation.removedNodes]
+          : [];
+        for (const node of nodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.classList.contains('mf') || node.querySelector('.mf')) {
+            syncAdminDrawer();
+            return;
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+  };
+
   /* ---------- hitung angka metrik ---------- */
 
   const countUp = () => {
@@ -1075,7 +1242,10 @@
     bindDialog();
     bindDrawer();
     bindAdmin();
+    bindAdminNav();
     bindAdminSidebar();
+    observeAdminDrawer();
+    syncAdminDrawer();
     closeDrawer();
     syncModalLock();
     schedulePill();
@@ -1084,9 +1254,46 @@
 
   document.addEventListener('DOMContentLoaded', boot);
   document.addEventListener('livewire:navigated', boot);
-  window.addEventListener('resize', updatePill);
+  window.addEventListener('resize', () => {
+    updatePill();
+    if (window.innerWidth > 900 && document.querySelector('#p-admin.nav-open')) {
+      closeAdminNav(false);
+    }
+  });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeDrawer();
+    if (event.key === 'Escape') {
+      const drawer = document.querySelector('.mf.open');
+      if (drawer) {
+        event.preventDefault();
+        const close = drawer.querySelector('.adm-x');
+        if (close) close.click();
+        return;
+      }
+
+      const nav = document.getElementById('p-admin');
+      if (nav && nav.classList.contains('nav-open')) {
+        event.preventDefault();
+        closeAdminNav(true);
+        return;
+      }
+
+      closeDrawer();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const drawer = document.querySelector('.mf.open');
+      if (drawer) {
+        trapFocusIn(event, drawer);
+        return;
+      }
+
+      const nav = document.getElementById('p-admin');
+      if (nav && nav.classList.contains('nav-open')) {
+        const side = document.getElementById('adm-side');
+        if (side) trapFocusIn(event, side);
+      }
+    }
   });
 
   /* Jika skrip dimuat setelah DOM siap (mis. cache), langsung jalankan. */

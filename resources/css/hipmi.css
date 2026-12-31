@@ -2850,6 +2850,7 @@
     #p-admin [hidden] { display: none !important; }
     #p-admin button:focus-visible,
     #p-admin a:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+    body.is-admin.adm-scroll-lock { overflow: hidden; }
 
     .adm-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
     #p-admin:not(.authed) .adm-shell { grid-template-columns: minmax(0, 1fr); }
