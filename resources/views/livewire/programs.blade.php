@@ -146,8 +146,22 @@
             : '';
       @endphp
       <div class="pk-modal-backdrop"
-           x-data
-           x-init="$nextTick(() => $refs.closeBtn?.focus())"
+           x-data="{
+             trigger: null,
+             init() {
+               this.trigger = document.activeElement && document.activeElement.closest('.pk-card, .pk-tl-item');
+               if (!this.trigger) this.trigger = document.querySelector('[wire\\:key=prog-{{ $selectedProgram->id }}]');
+               document.body.classList.add('pk-modal-open');
+               this.$nextTick(() => this.$refs.closeBtn && this.$refs.closeBtn.focus());
+             },
+             destroy() {
+               document.body.classList.remove('pk-modal-open');
+               const target = this.trigger && document.contains(this.trigger)
+                 ? this.trigger
+                 : document.querySelector('[wire\\:key=prog-{{ $selectedProgram->id }}]');
+               if (target) target.focus({ preventScroll: true });
+             }
+           }"
            wire:click.self="closeProgram"
            wire:keydown.escape.window="closeProgram">
         <div class="pk-modal" role="dialog" aria-modal="true" aria-labelledby="pk-modal-title">

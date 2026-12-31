@@ -218,7 +218,9 @@ test('modal detail menampilkan informasi lengkap, tautan WhatsApp aman, dan menu
         ->assertSeeHtml('target="_blank"')
         ->assertSeeHtml('rel="noopener noreferrer"')
         ->assertSeeHtml('wire:keydown.escape.window="closeProgram"')
-        ->assertSeeHtml('wire:click.self="closeProgram"');
+        ->assertSeeHtml('wire:click.self="closeProgram"')
+        ->assertSeeHtml('pk-modal-open')
+        ->assertSeeHtml('focus({ preventScroll: true })');
 
     $component->call('closeProgram')
         ->assertSet('selectedProgramId', null)

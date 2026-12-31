@@ -547,6 +547,71 @@
     const dlg = dialog();
     if (!dlg) return;
 
+    const pointers = new Map();
+    let pinch = null;
+    let suppressTap = false;
+
+    const midpoint = (a, b) => ({
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+    });
+
+    const distance = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+    const beginPinch = () => {
+      if (pointers.size < 2) {
+        pinch = null;
+        return;
+      }
+
+      const img = zoom.el || zoomImage();
+      if (!img) return;
+
+      const [a, b] = Array.from(pointers.values());
+      const rect = track.getBoundingClientRect();
+      const mid = midpoint(a, b);
+
+      zoom.el = img;
+      zoom.dragging = false;
+      zoom.drag = null;
+      pinch = {
+        img,
+        startDist: Math.max(1, distance(a, b)),
+        startScale: zoom.scale,
+        startX: zoom.x,
+        startY: zoom.y,
+        startMidX: mid.x - rect.left - rect.width / 2,
+        startMidY: mid.y - rect.top - rect.height / 2,
+      };
+      suppressTap = true;
+    };
+
+    const movePinch = () => {
+      if (!pinch || pointers.size < 2) return;
+
+      const [a, b] = Array.from(pointers.values());
+      const rect = track.getBoundingClientRect();
+      const mid = midpoint(a, b);
+      const scale = Math.min(Z_MAX, Math.max(Z_MIN, pinch.startScale * (distance(a, b) / pinch.startDist)));
+      const factor = scale / pinch.startScale;
+      const centerX = mid.x - rect.left - rect.width / 2;
+      const centerY = mid.y - rect.top - rect.height / 2;
+
+      zoom.el = pinch.img;
+      zoom.scale = scale;
+
+      if (scale === Z_MIN) {
+        zoom.x = 0;
+        zoom.y = 0;
+      } else {
+        const x = centerX - (pinch.startMidX - pinch.startX) * factor;
+        const y = centerY - (pinch.startMidY - pinch.startY) * factor;
+        [zoom.x, zoom.y] = zoomLimit(pinch.img, x, y);
+      }
+
+      zoomApply();
+    };
+
     $$('[data-z]', dlg).forEach((button) => {
       button.addEventListener('click', () => {
         if (button.dataset.z === 'in') zoomStep(1);
@@ -571,8 +636,23 @@
       );
     }, { passive: false });
 
-    /* Geser foto saat sudah di-zoom (mouse / satu jari). */
+    /* Cegah zoom halaman bawaan Safari saat pengguna melakukan pinch foto. */
+    track.addEventListener('gesturestart', (event) => event.preventDefault());
+
     track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch') {
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+        if (pointers.size === 2) {
+          Array.from(pointers.keys()).forEach((id) => {
+            try { track.setPointerCapture(id); } catch (error) { /* diabaikan */ }
+          });
+          beginPinch();
+          return;
+        }
+      }
+
+      /* Geser foto saat sudah di-zoom (mouse / satu jari). */
       if ((event.pointerType === 'mouse' && event.button !== 0) || zoom.scale <= Z_MIN || !zoom.el) return;
 
       zoom.dragging = true;
@@ -590,6 +670,16 @@
     });
 
     track.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' && pointers.has(event.pointerId)) {
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+        if (pinch && pointers.size >= 2) {
+          if (event.cancelable) event.preventDefault();
+          movePinch();
+          return;
+        }
+      }
+
       if (!zoom.dragging || !zoom.drag || event.pointerId !== zoom.drag.id) return;
 
       const dx = event.clientX - zoom.drag.x;
@@ -599,15 +689,45 @@
 
       [zoom.x, zoom.y] = zoomLimit(zoom.el, zoom.drag.originX + dx, zoom.drag.originY + dy);
       zoomApply();
-    });
+    }, { passive: false });
 
     const release = (event) => {
+      try { track.releasePointerCapture(event.pointerId); } catch (error) { /* diabaikan */ }
+
+      const wasPinch = pinch !== null;
+
+      if (event.pointerType === 'touch') {
+        pointers.delete(event.pointerId);
+      }
+
+      if (wasPinch) {
+        pinch = null;
+        zoom.dragging = false;
+        zoom.drag = null;
+
+        if (zoom.scale <= Z_MIN) {
+          zoom.x = 0;
+          zoom.y = 0;
+          zoom.el = null;
+        }
+
+        zoomApply();
+
+        if (pointers.size > 0) suppressTap = true;
+        return;
+      }
+
       const drag = zoom.drag;
       zoom.drag = null;
 
       if (zoom.dragging) {
         zoom.dragging = false;
         zoomApply();
+      }
+
+      if (suppressTap) {
+        if (pointers.size === 0 || event.pointerType !== 'touch') suppressTap = false;
+        return;
       }
 
       /* Dobel tap di layar sentuh. */
@@ -947,12 +1067,17 @@
     if (stamp) stamp.textContent = 'Tersimpan · ' + new Date().toTimeString().slice(0, 8);
   };
 
+  const syncModalLock = () => {
+    if (!$('.pk-modal-backdrop')) document.body.classList.remove('pk-modal-open');
+  };
+
   const boot = () => {
     bindDialog();
     bindDrawer();
     bindAdmin();
     bindAdminSidebar();
     closeDrawer();
+    syncModalLock();
     schedulePill();
     countUp();
   };
