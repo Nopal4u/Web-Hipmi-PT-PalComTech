@@ -98,7 +98,7 @@
 </div>
 
 <div class="adm-wrap">
-  <table class="adm-tb">
+  <table class="adm-tb adm-dt adm-dc">
     <thead>
       <tr>
         <th>Tanggal</th>
@@ -121,8 +121,8 @@
           $description = (string) $submission->description;
         @endphp
         <tr>
-          <td class="mono">{{ $submission->created_at?->format('d M Y H:i') }}</td>
-          <td style="max-width:280px">
+          <td class="mono" data-label="Tanggal">{{ $submission->created_at?->format('d M Y H:i') }}</td>
+          <td style="max-width:280px" data-label="Brand &amp; deskripsi">
             <b>{{ $submission->brand }}</b>
             <br>
             <small style="color:var(--mut)">
@@ -133,13 +133,13 @@
               <small class="mono" style="color:var(--mut)">{{ $photos->count() }} foto</small>
             @endif
           </td>
-          <td><span class="tag mono">{{ $submission->category }}</span></td>
-          <td>
+          <td data-label="Kategori"><span class="tag mono">{{ $submission->category }}</span></td>
+          <td data-label="Founder · NIM · Prodi">
             {{ $submission->founder }}
             <br>
             <small class="mono" style="color:var(--mut)">{{ $submission->nim }} · {{ $submission->study_program }}</small>
           </td>
-          <td class="mono">
+          <td class="mono" data-label="Kontak">
             @if ($wa)
               <a target="_blank" rel="noopener noreferrer"
                  href="https://wa.me/{{ $wa }}?text={{ urlencode('Halo '.$submission->founder.', kami dari Divisi UMKM HIPMI terkait pengajuan usaha '.$submission->brand.'.') }}">{{ $submission->whatsapp }}</a>
@@ -150,10 +150,10 @@
                  href="https://instagram.com/{{ ltrim($submission->instagram, '@') }}">{{ '@'.ltrim($submission->instagram, '@') }}</a>
             @endif
           </td>
-          <td>
+          <td data-label="Status kurasi">
             <span class="tag mono" style="--c:{{ $submission->statusColor() }}">{{ $submission->statusLabel() }}</span>
           </td>
-          <td>
+          <td class="c-ac" data-label="Aksi">
             <div class="adm-btns">
               @if ($submission->status !== 'disetujui')
                 <button class="xs ok" type="button" wire:click="approve({{ $submission->id }})">

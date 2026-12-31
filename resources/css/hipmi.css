@@ -3023,6 +3023,9 @@
     .adm-tf { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #E2E8F0; background: #F8FAFC; font-size: 12px; color: #64748B; }
     .adm-dt .empty { padding: 36px 16px; text-align: center; color: #64748B; }
 
+    /* Tabel tanpa thumbnail: tetap tabel di desktop, kartu satu kolom di mobile */
+    .adm-dc { min-width: 820px; }
+
     /* Formulir sebagai side drawer */
     .mf { position: fixed; top: 0; right: 0; bottom: 0; z-index: 90; width: min(560px, 100vw); overflow-y: auto; overscroll-behavior: contain; border-left: 1px solid #E2E8F0; background: #fff; box-shadow: -12px 0 32px -12px rgba(15, 23, 42, .2); transform: translateX(104%); visibility: hidden; transition: transform .24s cubic-bezier(.2, .8, .2, 1), visibility 0s .24s; }
     .mf.open { transform: none; visibility: visible; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
@@ -3141,6 +3144,17 @@
       .adm-dt .adm-btns { flex-wrap: wrap; justify-content: flex-start; }
       .adm-dt tr.er { display: block; }
       #p-admin .adm-dt td.empty { padding: 28px 8px; }
+      #p-admin .adm-dt.adm-dc tr { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      #p-admin .adm-dt.adm-dc td { grid-column: 1; }
+      #p-admin .adm-dt.adm-dc td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font: 700 9.5px 'JetBrains Mono', monospace;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: #94A3B8;
+      }
       #p-admin .adm-tools { flex-wrap: wrap; }
       .adm-tools .btn { margin-left: 0; width: 100%; justify-content: center; }
       .adm-search { max-width: none; }

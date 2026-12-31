@@ -43,7 +43,7 @@
 </div>
 
 <div class="adm-wrap" style="margin-top:16px">
-  <table class="adm-tb">
+  <table class="adm-tb adm-dt adm-dc">
     <thead>
       <tr>
         <th>Pengurus</th>
@@ -58,16 +58,16 @@
     <tbody>
       @forelse ($users as $user)
         <tr wire:key="user-{{ $user->id }}">
-          <td>
+          <td data-label="Pengurus">
             <b>{{ $user->name }}</b>
             <br><small class="mono" style="color:var(--mut)">{{ $user->email }}</small>
           </td>
-          <td class="mono">{{ $user->username }}</td>
-          <td>{{ $user->division }}</td>
-          <td><span class="tag mono" style="--c:{{ $user->roleColor() }}">{{ $user->roleLabel() }}</span></td>
-          <td><span class="adm-pill {{ $user->is_active ? 'ok' : '' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
-          <td class="mono">{{ $user->last_login_at?->format('d M Y H:i') ?? '—' }}</td>
-          <td>
+          <td class="mono" data-label="Username">{{ $user->username }}</td>
+          <td data-label="Divisi">{{ $user->division }}</td>
+          <td data-label="Role"><span class="tag mono" style="--c:{{ $user->roleColor() }}">{{ $user->roleLabel() }}</span></td>
+          <td data-label="Status"><span class="adm-pill {{ $user->is_active ? 'ok' : '' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+          <td class="mono" data-label="Login terakhir">{{ $user->last_login_at?->format('d M Y H:i') ?? '—' }}</td>
+          <td class="c-ac" data-label="Aksi">
             <div class="adm-btns">
               <button class="xs" type="button" wire:click="resetPassword({{ $user->id }})"
                       wire:confirm="Reset kata sandi akun {{ $user->username }}?">Reset Password</button>

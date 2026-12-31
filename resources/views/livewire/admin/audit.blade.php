@@ -35,7 +35,7 @@
 </div>
 
 <div class="adm-wrap">
-  <table class="adm-tb">
+  <table class="adm-tb adm-dt adm-dc">
     <thead>
       <tr>
         <th>Waktu (WIB)</th>
@@ -55,11 +55,11 @@
           };
         @endphp
         <tr>
-          <td class="mono">{{ $log->created_at?->copy()->timezone(config('app.display_timezone'))->format('d M Y H:i') }}</td>
-          <td><b>{{ $log->actor }}</b></td>
-          <td><span class="adm-pill" style="--c:{{ $actionColor }}">{{ $log->action }}</span></td>
-          <td class="mono">{{ $log->module }}</td>
-          <td>{{ $log->description }}</td>
+          <td class="mono" data-label="Waktu (WIB)">{{ $log->created_at?->copy()->timezone(config('app.display_timezone'))->format('d M Y H:i') }}</td>
+          <td data-label="Aktor"><b>{{ $log->actor }}</b></td>
+          <td data-label="Aksi"><span class="adm-pill" style="--c:{{ $actionColor }}">{{ $log->action }}</span></td>
+          <td class="mono" data-label="Modul">{{ $log->module }}</td>
+          <td data-label="Keterangan">{{ $log->description }}</td>
         </tr>
       @empty
         <tr><td colspan="5" class="empty">Belum ada aktivitas yang tercatat.</td></tr>

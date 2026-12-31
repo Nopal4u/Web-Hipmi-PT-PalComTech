@@ -27,7 +27,7 @@
 </div>
 
 <div class="adm-wrap">
-  <table class="adm-tb">
+  <table class="adm-tb adm-dt adm-dc">
     <thead>
       <tr>
         <th>Waktu daftar</th>
@@ -43,18 +43,18 @@
       @forelse ($registrations as $registration)
         @php $wa = $registration->waNumber(); @endphp
         <tr>
-          <td class="mono">{{ $registration->created_at?->format('d M Y H:i') }}</td>
-          <td><b>{{ $registration->name }}</b></td>
-          <td>{{ $registration->study_program ?: '—' }}</td>
-          <td class="mono">
+          <td class="mono" data-label="Waktu daftar">{{ $registration->created_at?->format('d M Y H:i') }}</td>
+          <td data-label="Nama"><b>{{ $registration->name }}</b></td>
+          <td data-label="Prodi / angkatan">{{ $registration->study_program ?: '—' }}</td>
+          <td class="mono" data-label="Kontak WA">
             @if ($wa)
               <a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener noreferrer">{{ $registration->whatsapp }}</a>
             @else
               {{ $registration->whatsapp ?: '—' }}
             @endif
           </td>
-          <td style="max-width:260px">{{ $registration->motivation ?: '—' }}</td>
-          <td>
+          <td style="max-width:260px" data-label="Motivasi">{{ $registration->motivation ?: '—' }}</td>
+          <td data-label="Status seleksi">
             <select style="--c:{{ $registration->statusColor() }}" aria-label="Status {{ $registration->name }}"
                     wire:change="updateStatus({{ $registration->id }}, $event.target.value)">
               @foreach ($statuses as $key => $meta)
@@ -62,7 +62,7 @@
               @endforeach
             </select>
           </td>
-          <td>
+          <td class="c-ac" data-label="Aksi">
             <div class="adm-btns">
               @if ($wa)
                 <a class="xs ok" target="_blank" rel="noopener noreferrer"

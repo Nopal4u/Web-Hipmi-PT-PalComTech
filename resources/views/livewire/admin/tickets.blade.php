@@ -110,7 +110,7 @@
 
 <div class="adm-tcard">
   <div class="adm-wrap">
-    <table class="adm-tb adm-dt">
+    <table class="adm-tb adm-dt adm-dc">
       <thead>
         <tr>
           <th>Kode &amp; waktu</th>
@@ -123,24 +123,24 @@
       <tbody>
         @forelse ($tickets as $ticket)
           <tr wire:key="ticket-{{ $ticket->id }}">
-            <td class="c-nm">
+            <td class="c-nm" data-label="Kode &amp; waktu">
               <b>{{ $ticket->ticket_code }}</b>
               <span class="adm-kat">{{ $ticket->created_at?->format('d M Y H:i') }}</span>
             </td>
-            <td class="c-ds">
+            <td class="c-ds" data-label="Pelapor">
               {{ $ticket->reporter_name }}
               <br>
               <small>{{ $ticket->reporter_contact ?: '-' }}</small>
             </td>
-            <td class="c-ds">
+            <td class="c-ds" data-label="Judul &amp; prioritas">
               <b>{{ $ticket->title }}</b>
               <br>
               <span class="tag mono" style="--c:{{ $ticket->priorityColor() }}">{{ $ticket->priorityLabel() }}</span>
             </td>
-            <td class="c-st">
+            <td class="c-st" data-label="Status">
               <span class="tag mono" style="--c:{{ $ticket->statusColor() }}">{{ $ticket->statusLabel() }}</span>
             </td>
-            <td class="c-ac">
+            <td class="c-ac" data-label="Aksi">
               <div class="adm-btns">
                 <button class="xs ok" type="button" wire:click="open({{ $ticket->id }})">Detail</button>
                 <button class="xs" type="button" wire:click="delete({{ $ticket->id }})"
