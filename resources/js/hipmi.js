@@ -1001,6 +1001,8 @@
   let adminNavReturnFocus = null;
   let adminDrawerOpen = null;
   let adminDrawerReturnFocus = null;
+  let adminRevealSelector = null;
+  let adminRevealTimer = 0;
 
   const syncAdminScrollLock = () => {
     const navOpen = !!document.querySelector('#p-admin.nav-open');
@@ -1108,23 +1110,30 @@
     document.documentElement.dataset.adminDrawerObserved = '1';
 
     const observer = new MutationObserver((mutations) => {
+      let drawerChanged = false;
+      let revealCheck = false;
+
       for (const mutation of mutations) {
         if (mutation.type === 'attributes' && mutation.target.classList && mutation.target.classList.contains('mf')) {
-          syncAdminDrawer();
-          return;
+          drawerChanged = true;
+          continue;
         }
 
-        const nodes = mutation.type === 'childList'
-          ? [...mutation.addedNodes, ...mutation.removedNodes]
-          : [];
-        for (const node of nodes) {
+        if (mutation.type !== 'childList') continue;
+
+        revealCheck = true;
+
+        for (const node of [...mutation.addedNodes, ...mutation.removedNodes]) {
           if (node.nodeType !== 1) continue;
           if (node.classList.contains('mf') || node.querySelector('.mf')) {
-            syncAdminDrawer();
-            return;
+            drawerChanged = true;
+            break;
           }
         }
       }
+
+      if (drawerChanged) syncAdminDrawer();
+      if (revealCheck) scheduleAdminReveal();
     });
 
     observer.observe(document.body, {
@@ -1133,6 +1142,50 @@
       attributes: true,
       attributeFilter: ['class'],
     });
+  };
+
+  const revealAdminPanel = () => {
+    if (!adminRevealSelector) return;
+
+    const panel = document.querySelector(adminRevealSelector);
+    if (!panel) return;
+
+    adminRevealSelector = null;
+    if (adminRevealTimer) {
+      clearTimeout(adminRevealTimer);
+      adminRevealTimer = 0;
+    }
+
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const scheduleAdminReveal = () => {
+    if (!adminRevealSelector) return;
+    window.requestAnimationFrame(revealAdminPanel);
+  };
+
+  const bindAdminReveal = () => {
+    if (document.documentElement.dataset.adminRevealBound === '1') return;
+    document.documentElement.dataset.adminRevealBound = '1';
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target instanceof Element
+        ? event.target.closest('[data-reveal-target]')
+        : null;
+      if (!trigger) return;
+
+      const selector = trigger.getAttribute('data-reveal-target');
+      if (!selector) return;
+
+      adminRevealSelector = selector;
+      if (adminRevealTimer) clearTimeout(adminRevealTimer);
+      adminRevealTimer = window.setTimeout(() => {
+        adminRevealTimer = 0;
+        if (adminRevealSelector === selector) revealAdminPanel();
+      }, 700);
+    }, true);
   };
 
   /* ---------- hitung angka metrik ---------- */
@@ -1239,11 +1292,18 @@
   };
 
   const boot = () => {
+    if (adminRevealTimer) {
+      clearTimeout(adminRevealTimer);
+      adminRevealTimer = 0;
+    }
+    adminRevealSelector = null;
+
     bindDialog();
     bindDrawer();
     bindAdmin();
     bindAdminNav();
     bindAdminSidebar();
+    bindAdminReveal();
     observeAdminDrawer();
     syncAdminDrawer();
     closeDrawer();

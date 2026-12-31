@@ -1,4 +1,4 @@
-<div class="ag" style="margin-top:80px">
+<div class="ag">
   <div class="ag-logo">
     <img src="{{ asset('images/hipmi.webp') }}" alt="Logo HIPMI" style="width:40px;height:40px;object-fit:contain">
     <span style="font-weight:800;font-size:15px;letter-spacing:.02em">HIPMI ADMIN<small style="display:block;font-weight:500;font-size:11px;color:#64748B">PT PalComTech</small></span>

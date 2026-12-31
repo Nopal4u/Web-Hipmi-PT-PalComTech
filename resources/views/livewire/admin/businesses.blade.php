@@ -163,7 +163,7 @@
         @endif
 
         @if (! empty($previews) || ($editing && $editing->photos->isNotEmpty()))
-          <div class="wz-ths" style="grid-template-columns:repeat(5,1fr);margin-top:8px">
+          <div class="wz-ths" style="margin-top:8px">
             @foreach ($previews as $preview)
               <div class="wz-th has"><img src="{{ $preview }}" alt="Pratinjau foto"></div>
             @endforeach

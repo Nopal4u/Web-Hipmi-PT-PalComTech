@@ -126,7 +126,7 @@
         @error('photos.*') <small style="color:#B91C1C">{{ $message }}</small> @enderror
 
         @if (! empty($previews))
-          <div class="wz-ths" style="grid-template-columns:repeat(5,1fr)">
+          <div class="wz-ths">
             @foreach ($previews as $preview)
               <div class="wz-th has"><img src="{{ $preview }}" alt="Pratinjau foto"></div>
             @endforeach

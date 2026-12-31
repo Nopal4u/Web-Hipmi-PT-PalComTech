@@ -8,7 +8,7 @@
 <x-admin-metrics />
 
 @if ($reviewing)
-  <div class="adm-card" style="margin-bottom:18px">
+  <div id="adm-review-panel" class="adm-card adm-reveal" role="region" aria-label="Review pengajuan" tabindex="-1" style="margin-bottom:18px">
     <div class="adm-card-h">
       <div>
         <h3>Review pengajuan</h3>
@@ -37,7 +37,7 @@
           <span class="mono" style="font-size:12px;color:var(--mut)">{{ count($reviewPhotos) + count($newPhotos) }} / 5</span>
         </div>
 
-        <div class="wz-ths" style="grid-template-columns:repeat(5,1fr)">
+        <div class="wz-ths">
           @foreach ($reviewPhotos as $index => $path)
             <div class="wz-th has">
               <img src="{{ \App\Support\Media::url($path) }}" alt="Foto pengajuan" title="Klik untuk pratinjau"
@@ -160,7 +160,7 @@
                   ✓ Setujui &amp; Publikasikan
                 </button>
               @endif
-              <button class="xs" type="button" wire:click="review({{ $submission->id }})">
+              <button class="xs" type="button" wire:click="review({{ $submission->id }})" data-reveal-target="#adm-review-panel">
                 ↻ Review / Edit
               </button>
               @if ($submission->status === 'ditolak')

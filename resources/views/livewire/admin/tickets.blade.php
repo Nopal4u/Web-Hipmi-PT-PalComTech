@@ -50,7 +50,7 @@
 </div>
 
 @if ($selected)
-  <div class="adm-card tk-detail">
+  <div id="adm-ticket-panel" class="adm-card tk-detail adm-reveal" role="region" aria-label="Detail tiket {{ $selected->ticket_code }}" tabindex="-1">
     <div class="adm-card-h">
       <div>
         <h3>{{ $selected->ticket_code }} &middot; {{ $selected->title }}</h3>
@@ -142,7 +142,7 @@
             </td>
             <td class="c-ac" data-label="Aksi">
               <div class="adm-btns">
-                <button class="xs ok" type="button" wire:click="open({{ $ticket->id }})">Detail</button>
+                <button class="xs ok" type="button" wire:click="open({{ $ticket->id }})" data-reveal-target="#adm-ticket-panel">Detail</button>
                 <button class="xs" type="button" wire:click="delete({{ $ticket->id }})"
                         wire:confirm="Hapus tiket {{ $ticket->ticket_code }}?">Hapus</button>
               </div>

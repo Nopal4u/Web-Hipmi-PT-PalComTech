@@ -151,7 +151,8 @@
           </div>
           <span class="sp"></span>
           <span class="adm-livepill">Live</span>
-          <a class="sbtn" href="{{ route('home') }}" target="_blank" rel="noopener">
+          <a class="sbtn" href="{{ route('home') }}" target="_blank" rel="noopener"
+             aria-label="Buka web publik di tab baru" title="Buka web publik di tab baru">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
             <span>Buka Web</span>
           </a>
