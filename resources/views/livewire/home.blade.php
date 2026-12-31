@@ -20,6 +20,11 @@
         <h1>Mencetak Pengusaha Muda Berdaya Saing Digital dari Kampus.</h1>
 
         <p class="lead">HIPMI PT PalComTech adalah wadah kolaboratif mahasiswa Institut Teknologi dan Bisnis PalComTech untuk mentransformasi ide kreatif menjadi bisnis nyata yang scalable. Kami memadukan jiwa wirausaha tangguh dengan pemanfaatan teknologi modern — didukung mentoring langsung dari pengusaha senior BPC HIPMI, akses pasar, dan ekosistem kampus yang suportif.</p>
+
+        <div class="cta">
+          <a class="btn p" href="{{ route('join') }}" wire:navigate>Gabung HIPMI</a>
+          <a class="btn o" href="{{ route('programs') }}" wire:navigate>Lihat Program Kerja</a>
+        </div>
       </div>
 
       @php

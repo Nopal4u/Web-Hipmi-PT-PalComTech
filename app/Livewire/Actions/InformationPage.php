@@ -23,8 +23,7 @@ class InformationPage extends Component
             ? $all
             : $all->where('category', $this->filter)->values();
 
-        $wa = preg_replace('/\D/', '', (string) Setting::get('whatsapp', ''));
-        $waNumber = str_starts_with($wa, '0') ? '62'.substr($wa, 1) : (str_starts_with($wa, '8') ? '62'.$wa : $wa);
+        $waNumber = Setting::whatsappNumber();
 
         $payload = $all->map(fn (Information $info) => [
             'id'             => $info->id,

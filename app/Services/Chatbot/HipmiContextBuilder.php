@@ -45,7 +45,7 @@ class HipmiContextBuilder
         $siteName = Setting::get('site_name', 'HIPMI PT PalComTech');
         $tagline = Setting::get('site_tagline', 'Hub Wirausaha Muda ITB PalComTech');
         $secretariat = Setting::get('secretariat', 'Sekretariat HIPMI PT · ITB PalComTech');
-        $whatsapp = Setting::get('whatsapp', '');
+        $whatsapp = Setting::whatsappNumber();
         $email = Setting::get('email', '');
         $instagram = Setting::get('instagram', '');
 
@@ -56,7 +56,7 @@ class HipmiContextBuilder
             "- Sekretariat: {$secretariat}",
         ];
 
-        if ($whatsapp !== '' && $whatsapp !== '62000000000') {
+        if ($whatsapp !== '') {
             $lines[] = "- WhatsApp Resmi: https://wa.me/{$whatsapp}";
         }
         if ($email !== '') {

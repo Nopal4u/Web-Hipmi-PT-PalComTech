@@ -3636,6 +3636,8 @@ button.linklike { padding: 0; border: 0; background: none; color: inherit; font:
       .sh h2 { font-size: clamp(24px, 7vw, 32px); }
       .hero h1 { font-size: clamp(28px, 8.4vw, 38px); margin: 14px 0 12px; }
       .hero p.lead { font-size: 14.5px; line-height: 1.65; }
+      .hero .cta { gap: 10px; margin-top: 20px; }
+      .hero .cta .btn { flex: 1 1 100%; justify-content: center; min-height: 46px; }
       .badge {
         display: flex;
         align-items: flex-start;

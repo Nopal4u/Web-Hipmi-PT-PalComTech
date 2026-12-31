@@ -70,10 +70,7 @@ class Join extends Component
             'status'        => 'baru',
         ]);
 
-        $official = preg_replace('/\D/', '', (string) Setting::get('whatsapp', ''));
-        $official = str_starts_with($official, '0')
-            ? '62'.substr($official, 1)
-            : (str_starts_with($official, '8') ? '62'.$official : $official);
+        $official = Setting::whatsappNumber();
 
         $text = "Halo HIPMI PT, saya {$data['name']} baru saja mendaftar.\n"
             .'Prodi/Angkatan: '.($data['study_program'] ?? '')."\n"

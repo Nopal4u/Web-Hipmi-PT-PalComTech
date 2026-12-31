@@ -83,17 +83,7 @@ class Programs extends Component
             ? Program::with('division')->find($this->selectedProgramId)
             : null;
 
-        $wa = preg_replace('/\D/', '', (string) Setting::get('whatsapp', ''));
-        $waNumber = str_starts_with($wa, '0')
-            ? '62'.substr($wa, 1)
-            : (str_starts_with($wa, '8') ? '62'.$wa : $wa);
-
-        if ($waNumber === '62000000000'
-            || strlen($waNumber) < 10
-            || strlen($waNumber) > 15
-            || ! str_starts_with($waNumber, '62')) {
-            $waNumber = '';
-        }
+        $waNumber = Setting::whatsappNumber();
 
         return view('livewire.programs', [
             'divisions'       => $divisions,

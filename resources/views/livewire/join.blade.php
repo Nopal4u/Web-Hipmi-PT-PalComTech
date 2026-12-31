@@ -1,3 +1,13 @@
+@php
+  $contactEmail = trim((string) ($email ?? ''));
+  $contactInstagram = ltrim(trim((string) ($instagram ?? '')), '@');
+  $contactSecretariat = trim((string) ($secretariat ?? ''));
+  $contactSecretariatLabel = $contactSecretariat !== ''
+      ? trim(preg_replace('/^Sekretariat\s*/i', '', $contactSecretariat))
+      : '';
+  $hasContact = $contactEmail !== '' || $contactInstagram !== '' || $contactSecretariatLabel !== '';
+@endphp
+
 <section class="pg on" id="p-gabung">
   <div class="w">
     <div class="jg">
@@ -43,24 +53,28 @@
           </form>
         @endif
 
-        <div class="ct">
-          <div>
-            <small>EMAIL</small>
-            <a href="mailto:{{ $email ?: 'info@hipmipt.org' }}">{{ $email ?: 'info@hipmipt.org' }}</a>
-          </div>
-          <div>
-            <small>INSTAGRAM</small>
-            @if ($instagram)
-              <a href="https://instagram.com/{{ ltrim($instagram, '@') }}" target="_blank" rel="noopener noreferrer">{{ '@'.ltrim($instagram, '@') }}</a>
-            @else
-              @hipmipt
+        @if ($hasContact)
+          <div class="ct">
+            @if ($contactEmail !== '')
+              <div>
+                <small>EMAIL</small>
+                <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
+              </div>
+            @endif
+            @if ($contactInstagram !== '')
+              <div>
+                <small>INSTAGRAM</small>
+                <a href="https://instagram.com/{{ $contactInstagram }}" target="_blank" rel="noopener noreferrer">{{ '@'.$contactInstagram }}</a>
+              </div>
+            @endif
+            @if ($contactSecretariatLabel !== '')
+              <div>
+                <small>SEKRETARIAT</small>
+                {{ $contactSecretariatLabel }}
+              </div>
             @endif
           </div>
-          <div>
-            <small>SEKRETARIAT</small>
-            {{ $secretariat ? preg_replace('/^Sekretariat\s*/i', '', $secretariat) : 'Gedung Kemahasiswaan, Lt. 2' }}
-          </div>
-        </div>
+        @endif
       </div>
 
       {{-- Kolom kanan: alur seleksi & FAQ --}}
