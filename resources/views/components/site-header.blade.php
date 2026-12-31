@@ -34,8 +34,18 @@
   </div>
 </header>
 
-<div class="drawer" id="dr">
+<div class="drawer-ovl" id="dr-ovl" aria-hidden="true"></div>
+
+<div class="drawer" id="dr" aria-label="Menu navigasi mobile">
+  <div class="dr-head">
+    <span>Menu</span>
+    <button class="dr-close" id="dr-close" type="button" aria-label="Tutup menu">&times;</button>
+  </div>
   @foreach ($menu as $route => $label)
-    <a href="{{ route($route) }}" data-k="{{ $route }}" style="--i:{{ $loop->index }}" wire:navigate>{{ $label }}</a>
+    <a href="{{ route($route) }}"
+       data-k="{{ $route }}"
+       class="{{ request()->routeIs($route) ? 'on' : '' }}"
+       style="--i:{{ $loop->index }}"
+       wire:navigate>{{ $label }}</a>
   @endforeach
 </div>

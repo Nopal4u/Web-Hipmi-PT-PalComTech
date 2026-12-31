@@ -741,31 +741,44 @@
     }
   };
 
+  const closeDrawer = () => {
+    const drawer = document.getElementById('dr');
+    const button = document.getElementById('menu');
+    const overlay = document.getElementById('dr-ovl');
+    if (drawer) drawer.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
+    if (button) {
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Buka menu');
+    }
+    document.body.classList.remove('drawer-open');
+  };
+
   const bindDrawer = () => {
     const button = document.getElementById('menu');
     const drawer = document.getElementById('dr');
     if (!button || !drawer || button.dataset.bound === '1') return;
 
+    const overlay = document.getElementById('dr-ovl');
+    const closeButton = document.getElementById('dr-close');
+
     button.dataset.bound = '1';
 
     button.addEventListener('click', () => {
       const open = drawer.classList.toggle('open');
+      if (overlay) overlay.classList.toggle('open', open);
       button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      button.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+      document.body.classList.toggle('drawer-open', open);
     });
+
+    if (overlay) overlay.addEventListener('click', closeDrawer);
+    if (closeButton) closeButton.addEventListener('click', closeDrawer);
 
     drawer.addEventListener('click', (event) => {
       if (!event.target.closest('a')) return;
-
-      drawer.classList.remove('open');
-      button.setAttribute('aria-expanded', 'false');
+      closeDrawer();
     });
-  };
-
-  const closeDrawer = () => {
-    const drawer = document.getElementById('dr');
-    const button = document.getElementById('menu');
-    if (drawer) drawer.classList.remove('open');
-    if (button) button.setAttribute('aria-expanded', 'false');
   };
 
   /* ---------- panel admin: dialog & menu terkunci ---------- */
@@ -947,6 +960,9 @@
   document.addEventListener('DOMContentLoaded', boot);
   document.addEventListener('livewire:navigated', boot);
   window.addEventListener('resize', updatePill);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeDrawer();
+  });
 
   /* Jika skrip dimuat setelah DOM siap (mis. cache), langsung jalankan. */
   if (document.readyState !== 'loading') boot();
