@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Information;
 use App\Models\Setting;
 use App\Support\Media;
+use App\Support\Seo;
 use App\Support\Url;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -48,6 +49,6 @@ class InformationPage extends Component
             'items'    => $items,
             'payload'  => $payload,
             'waNumber' => $waNumber,
-        ]);
+        ])->layoutData(['seo' => Seo::page('information')]);
     }
 }

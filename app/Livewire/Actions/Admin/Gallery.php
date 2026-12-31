@@ -73,7 +73,7 @@ class Gallery extends Component
             }
 
             foreach ($uploads as $upload) {
-                $path = $upload->store('gallery', 'public');
+                $path = Media::storeImage($upload, 'gallery');
                 $newPaths[] = $path;
                 GalleryPhoto::create([
                     'gallery_album_id' => $album->id,

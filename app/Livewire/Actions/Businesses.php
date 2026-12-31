@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\BusinessSubmission;
 use App\Support\Media;
+use App\Support\Seo;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -147,7 +148,7 @@ class Businesses extends Component
 
         $submission = Media::transactionWithFiles(function (array &$paths) use ($data, $digits) {
             foreach ($this->photos as $photo) {
-                $paths[] = $photo->store('submissions', 'public');
+                $paths[] = Media::storeImage($photo, 'submissions');
             }
 
             return BusinessSubmission::create([
@@ -251,6 +252,6 @@ class Businesses extends Component
             'payload'         => $payload,
             'categories'      => Business::CATEGORIES,
             'hasActiveFilter' => $search !== '' || $categoryFilter !== 'all',
-        ]);
+        ])->layoutData(['seo' => Seo::page('businesses')]);
     }
 }

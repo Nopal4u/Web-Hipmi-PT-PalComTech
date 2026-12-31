@@ -12,7 +12,6 @@ use App\Support\Url;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
@@ -252,13 +251,11 @@ class Team extends Component
             'photoUploads.'.$id => 'foto pengurus',
         ]);
 
-        $extension = $file->guessExtension();
-        $extension = in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true) ? $extension : 'png';
         $oldPath = $member->photo;
         $path = null;
 
-        Media::transactionWithFiles(function (array &$newPaths) use (&$path, $file, $member, $extension) {
-            $path = $file->storeAs('members', Str::random(40).'.'.$extension, 'public');
+        Media::transactionWithFiles(function (array &$newPaths) use (&$path, $file, $member) {
+            $path = Media::storeImage($file, 'members', 512, 85);
             $newPaths[] = $path;
             $member->update(['photo' => $path]);
         });

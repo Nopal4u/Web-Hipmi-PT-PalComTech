@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Registration;
 use App\Models\Setting;
+use App\Support\Seo;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -109,6 +110,6 @@ class Join extends Component
             'email'       => Setting::get('email'),
             'instagram'   => Setting::get('instagram'),
             'secretariat' => Setting::get('secretariat'),
-        ]);
+        ])->layoutData(['seo' => Seo::page('join')]);
     }
 }

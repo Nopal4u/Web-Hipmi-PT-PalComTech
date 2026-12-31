@@ -5,8 +5,10 @@ namespace App\Support;
 use App\Models\Business;
 use App\Models\BusinessPhoto;
 use App\Models\BusinessSubmission;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Media
 {
@@ -90,6 +92,117 @@ class Media
 
             throw $e;
         }
+    }
+
+    /**
+     * Simpan gambar unggahan ke disk publik.
+     *
+     * Jika ekstensi GD tersedia, gambar JPEG/PNG/WebP diperkecil agar sisi
+     * terpanjang tidak melebihi $maxDimension, dikompresi, lalu disimpan
+     * sebagai WebP. Tanpa GD, file asli tetap disimpan agar unggahan tidak gagal.
+     */
+    public static function storeImage(
+        UploadedFile $file,
+        string $directory,
+        int $maxDimension = 1600,
+        int $quality = 82
+    ): string {
+        $directory = trim($directory, '/');
+        $optimized = self::optimizeImage($file, $maxDimension, $quality);
+
+        if ($optimized !== null) {
+            $path = ($directory === '' ? '' : $directory.'/').Str::random(40).'.webp';
+            Storage::disk('public')->put($path, $optimized);
+
+            return $path;
+        }
+
+        return $file->store($directory, 'public');
+    }
+
+    /** Ukuran asli gambar lokal di disk publik, atau null jika tidak tersedia/eksternal. */
+    public static function dimensions(?string $path): ?array
+    {
+        $path = trim((string) $path);
+
+        if ($path === '' || self::isExternal($path)) {
+            return null;
+        }
+
+        try {
+            $disk = Storage::disk('public');
+
+            if (! $disk->exists($path)) {
+                return null;
+            }
+
+            $info = @getimagesize($disk->path($path));
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (! $info || empty($info[0]) || empty($info[1])) {
+            return null;
+        }
+
+        return [(int) $info[0], (int) $info[1]];
+    }
+
+    private static function optimizeImage(UploadedFile $file, int $maxDimension, int $quality): ?string
+    {
+        if (! function_exists('imagecreatefromstring') || ! function_exists('imagewebp')) {
+            return null;
+        }
+
+        $mime = $file->getMimeType();
+        if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            return null;
+        }
+
+        $realPath = $file->getRealPath();
+        $bytes = $realPath ? @file_get_contents($realPath) : false;
+
+        if ($bytes === false || $bytes === '') {
+            return null;
+        }
+
+        $source = @imagecreatefromstring($bytes);
+        if (! $source) {
+            return null;
+        }
+
+        $width = imagesx($source);
+        $height = imagesy($source);
+        $maxDimension = max(1, $maxDimension);
+        $scale = min(1, $maxDimension / max(1, $width, $height));
+        $newWidth = max(1, (int) round($width * $scale));
+        $newHeight = max(1, (int) round($height * $scale));
+
+        $target = imagecreatetruecolor($newWidth, $newHeight);
+        if (! $target) {
+            imagedestroy($source);
+
+            return null;
+        }
+
+        imagealphablending($target, false);
+        imagesavealpha($target, true);
+        $transparent = imagecolorallocatealpha($target, 0, 0, 0, 127);
+        imagefilledrectangle($target, 0, 0, $newWidth, $newHeight, $transparent);
+        imagecopyresampled($target, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
+        ob_start();
+        $encoded = @imagewebp($target, null, max(1, min(100, $quality)));
+        $output = ob_get_clean();
+
+        imagedestroy($source);
+        imagedestroy($target);
+
+        if (! $encoded || $output === false || $output === '') {
+            return null;
+        }
+
+        return $output;
     }
 
     /** Path foto yang masih direferensikan pengajuan atau katalog usaha. */

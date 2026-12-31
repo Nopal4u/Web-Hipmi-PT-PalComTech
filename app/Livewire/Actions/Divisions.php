@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Division;
+use App\Support\Seo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -15,6 +16,6 @@ class Divisions extends Component
             ->ordered()
             ->get();
 
-        return view('livewire.divisions', compact('divisions'));
+        return view('livewire.divisions', compact('divisions'))->layoutData(['seo' => Seo::page('divisions')]);
     }
 }

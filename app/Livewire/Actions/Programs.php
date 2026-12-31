@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Division;
 use App\Models\Program;
 use App\Models\Setting;
+use App\Support\Seo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -91,6 +92,6 @@ class Programs extends Component
             'statusCounts'    => $statusCounts,
             'selectedProgram' => $selectedProgram,
             'waNumber'        => $waNumber,
-        ]);
+        ])->layoutData(['seo' => Seo::page('programs')]);
     }
 }

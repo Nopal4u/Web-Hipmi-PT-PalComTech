@@ -9,6 +9,10 @@
   <img class="av ph"
        src="{{ $photo }}"
        alt="{{ $name }}"
+       width="{{ $size }}"
+       height="{{ $size }}"
+       loading="lazy"
+       decoding="async"
        style="width:{{ $size }}px;height:{{ $size }}px">
 @else
   <span class="av"

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\BugTicket;
 use App\Support\Media;
 use App\Support\Rules;
+use App\Support\Seo;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -63,7 +64,7 @@ class ReportBug extends Component
             $screenshot = null;
 
             if ($this->screenshot) {
-                $screenshot = $this->screenshot->store('tickets', 'public');
+                $screenshot = Media::storeImage($this->screenshot, 'tickets', 1600, 85);
                 $newPaths[] = $screenshot;
             }
 
@@ -100,6 +101,6 @@ class ReportBug extends Component
     {
         return view('livewire.report-bug', [
             'priorities' => BugTicket::PRIORITIES,
-        ]);
+        ])->layoutData(['seo' => Seo::page('report-bug')]);
     }
 }

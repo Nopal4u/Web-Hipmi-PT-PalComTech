@@ -14,8 +14,8 @@
   <div class="w ft-top">
     <div class="ft-brand">
       <div class="fl">
-        <img src="{{ asset('images/hipmi.webp') }}" alt="HIPMI PT">
-        <img src="{{ asset('images/itb.webp') }}" alt="ITB PalComTech">
+        <img src="{{ asset('images/hipmi.webp') }}" alt="HIPMI PT" width="399" height="400" loading="lazy" decoding="async">
+        <img src="{{ asset('images/itb.webp') }}" alt="ITB PalComTech" width="244" height="300" loading="lazy" decoding="async">
         <b>HIPMI PT &middot; ITB PalComTech</b>
       </div>
       @if ($secretariatLine || $email)

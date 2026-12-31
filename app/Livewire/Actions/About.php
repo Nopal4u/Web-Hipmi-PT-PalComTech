@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Seo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -10,6 +11,6 @@ class About extends Component
 {
     public function render()
     {
-        return view('livewire.about');
+        return view('livewire.about')->layoutData(['seo' => Seo::page('about')]);
     }
 }

@@ -181,7 +181,7 @@ class Submissions extends Component
                         break;
                     }
 
-                    $path = $upload->store('submissions', 'public');
+                    $path = Media::storeImage($upload, 'submissions');
                     $newPaths[] = $path;
                     $photos[] = $path;
                 }

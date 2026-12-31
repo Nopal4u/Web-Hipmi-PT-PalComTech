@@ -85,7 +85,7 @@ class Businesses extends Component
 
         $business = Media::transactionWithFiles(function (array &$newPaths) use ($data, $uploads, $editing) {
             if ($this->logo) {
-                $data['logo'] = $this->logo->store('businesses', 'public');
+                $data['logo'] = Media::storeImage($this->logo, 'businesses', 600);
                 $newPaths[] = $data['logo'];
             }
 
@@ -97,7 +97,7 @@ class Businesses extends Component
             }
 
             foreach ($uploads as $upload) {
-                $path = $upload->store('businesses', 'public');
+                $path = Media::storeImage($upload, 'businesses');
                 $newPaths[] = $path;
                 BusinessPhoto::create([
                     'business_id' => $business->id,

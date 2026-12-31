@@ -25,13 +25,16 @@
         @php
           $status = \App\Models\Information::STATUSES[$info->status] ?? \App\Models\Information::STATUSES['buka'];
           $banner = \App\Support\Media::url($info->banner);
+          $bannerSize = \App\Support\Media::dimensions($info->banner);
           $link = \App\Support\Url::external($info->action_url);
           $locked = $info->isLocked();
         @endphp
         <article class="card inf-card" style="--c:{{ $info->categoryColor() }}">
           <div class="inf-ban" style="--c:{{ $info->categoryColor() }}">
             @if ($banner)
-              <img src="{{ $banner }}" alt="" loading="lazy" onerror="this.remove()">
+              <img src="{{ $banner }}" alt="{{ $info->title }}"
+                   @if ($bannerSize) width="{{ $bannerSize[0] }}" height="{{ $bannerSize[1] }}" @endif
+                   loading="lazy" decoding="async" onerror="this.remove()">
             @else
               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $categoryIcons[$info->category] ?? $categoryIcons['Pengumuman'] }}"/></svg>
             @endif

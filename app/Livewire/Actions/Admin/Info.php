@@ -87,7 +87,7 @@ class Info extends Component
 
         $info = Media::transactionWithFiles(function (array &$newPaths) use ($data, $editing, &$newBanner) {
             if ($this->bannerFile) {
-                $data['banner'] = $this->bannerFile->store('banners', 'public');
+                $data['banner'] = Media::storeImage($this->bannerFile, 'banners');
                 $newPaths[] = $data['banner'];
             }
 

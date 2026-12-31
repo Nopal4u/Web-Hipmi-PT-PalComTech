@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\GalleryAlbum;
 use App\Support\Media;
+use App\Support\Seo;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -35,6 +36,6 @@ class Gallery extends Component
         return view('livewire.gallery', [
             'albums'  => $albums,
             'payload' => $payload,
-        ]);
+        ])->layoutData(['seo' => Seo::page('gallery')]);
     }
 }

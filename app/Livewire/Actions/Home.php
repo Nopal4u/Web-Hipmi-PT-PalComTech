@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\Program;
 use App\Models\Setting;
 use App\Support\Media;
+use App\Support\Seo;
 use App\Support\Url;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -33,13 +34,17 @@ class Home extends Component
 
         if ($this->filter !== 'info') {
             foreach ($albums as $album) {
+                $coverPath = $album->photos->first()?->path;
+                $coverSize = Media::dimensions($coverPath);
                 $items->push([
                     'type'           => 'dok',
                     'id'             => $album->id,
                     'title'          => $album->title,
                     'date'           => $album->date_label,
                     'summary'        => $album->description,
-                    'cover'          => Media::url($album->photos->first()?->path),
+                    'cover'          => Media::url($coverPath),
+                    'cover_width'    => $coverSize[0] ?? null,
+                    'cover_height'   => $coverSize[1] ?? null,
                     'count'          => $album->photos->count(),
                     'status'         => null,
                     'pinned'         => $album->is_pinned ? 1 : 0,
@@ -51,6 +56,7 @@ class Home extends Component
 
         if ($this->filter !== 'dok') {
             foreach ($information as $info) {
+                $coverSize = Media::dimensions($info->banner);
                 $items->push([
                     'type'           => 'info',
                     'id'             => $info->id,
@@ -58,6 +64,8 @@ class Home extends Component
                     'date'           => $info->date_label,
                     'summary'        => $info->summary,
                     'cover'          => Media::url($info->banner),
+                    'cover_width'    => $coverSize[0] ?? null,
+                    'cover_height'   => $coverSize[1] ?? null,
                     'count'          => 0,
                     'status'         => $info->status,
                     'pinned'         => $info->is_pinned ? 1 : 0,
@@ -130,6 +138,6 @@ class Home extends Component
             'waNumber'      => $waNumber,
             'albumPayload'  => $albumPayload,
             'infoPayload'   => $infoPayload,
-        ]);
+        ])->layoutData(['seo' => Seo::page('home')]);
     }
 }

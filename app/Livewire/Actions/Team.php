@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Division;
 use App\Models\Member;
 use App\Support\Media;
+use App\Support\Seo;
 use App\Support\Url;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -75,6 +76,7 @@ class Team extends Component
             'profile_type'   => $member->profile_type,
         ])->values();
 
-        return view('livewire.team', compact('members', 'divisions', 'tabs', 'visible', 'payload'));
+        return view('livewire.team', compact('members', 'divisions', 'tabs', 'visible', 'payload'))
+            ->layoutData(['seo' => Seo::page('team')]);
     }
 }

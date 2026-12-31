@@ -15,7 +15,7 @@
 <header>
   <div class="w nav">
     <a class="logo" href="{{ route('home') }}" wire:navigate>
-      <img src="{{ asset('images/hipmi.webp') }}" alt="Logo HIPMI PT">HIPMI PT
+      <img src="{{ asset('images/hipmi.webp') }}" alt="Logo HIPMI PT" width="399" height="400">HIPMI PT
     </a>
 
     <nav class="links" id="nv" aria-label="Navigasi utama">

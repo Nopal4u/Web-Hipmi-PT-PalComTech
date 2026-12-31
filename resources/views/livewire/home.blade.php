@@ -12,8 +12,8 @@
     <div class="hg">
       <div>
         <span class="badge">
-          <img src="{{ asset('images/hipmi.webp') }}" alt="">
-          <img src="{{ asset('images/itb.webp') }}" alt="">
+          <img src="{{ asset('images/hipmi.webp') }}" alt="" width="399" height="400">
+          <img src="{{ asset('images/itb.webp') }}" alt="" width="244" height="300">
           Official Student Chapter — Himpunan Pengusaha Muda Indonesia ITB PalComTech
         </span>
 
@@ -93,7 +93,11 @@
           <article class="card inf-card hm-f" style="--c:{{ $meta['color'] }}">
             <div class="inf-ban" style="--c:{{ $meta['color'] }}">
               @if ($featured['cover'])
-                <img src="{{ $featured['cover'] }}" alt="" loading="lazy">
+                <img src="{{ $featured['cover'] }}" alt="{{ $featured['title'] }}"
+                     @if ($featured['cover_width'] && $featured['cover_height'])
+                       width="{{ $featured['cover_width'] }}" height="{{ $featured['cover_height'] }}"
+                     @endif
+                     loading="eager" decoding="async" fetchpriority="high">
               @else
                 <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $meta['icon'] }}"/></svg>
               @endif
@@ -134,7 +138,11 @@
                 <article class="card hm-i" style="--c:{{ $meta['color'] }}">
                   <div class="inf-ban hm-th" style="--c:{{ $meta['color'] }}">
                     @if ($item['cover'])
-                      <img src="{{ $item['cover'] }}" alt="" loading="lazy">
+                      <img src="{{ $item['cover'] }}" alt="{{ $item['title'] }}"
+                           @if ($item['cover_width'] && $item['cover_height'])
+                             width="{{ $item['cover_width'] }}" height="{{ $item['cover_height'] }}"
+                           @endif
+                           loading="lazy" decoding="async">
                     @else
                       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $meta['icon'] }}"/></svg>
                     @endif
