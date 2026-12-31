@@ -25,6 +25,93 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ $title ?? 'Panel Admin — HIPMI PT PalComTech' }}</title>
 
+  {{-- Pastikan tab admin masih bagian dari sesi yang sama; tab baru setelah tab terakhir ditutup wajib login ulang. --}}
+  <script>
+    (function () {
+      var TAB_KEY = 'hipmi_admin_tab';
+      var REGISTRY_KEY = 'hipmi_admin_tabs';
+      var STALE_MS = 120000;
+      var HEARTBEAT_MS = 20000;
+
+      function newId() {
+        return (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+      }
+
+      function readRegistry() {
+        try {
+          var raw = localStorage.getItem(REGISTRY_KEY);
+          var data = raw ? JSON.parse(raw) : {};
+          var now = Date.now();
+          var clean = {};
+          Object.keys(data).forEach(function (id) {
+            if (typeof data[id] === 'number' && now - data[id] < STALE_MS) {
+              clean[id] = data[id];
+            }
+          });
+          return clean;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeRegistry(reg) {
+        try { localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg)); } catch (e) {}
+      }
+
+      var reg = readRegistry();
+      var tabId = null;
+      try { tabId = sessionStorage.getItem(TAB_KEY); } catch (e) { return; }
+      if (reg === null) { return; }
+
+      if (tabId && Object.prototype.hasOwnProperty.call(reg, tabId)) {
+        tabId = newId();
+      }
+
+      if (!tabId && Object.keys(reg).length === 0) {
+        try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = @json(route('admin.logout'));
+        form.style.display = 'none';
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = '_token';
+        input.value = document.querySelector('meta[name="csrf-token"]').content;
+        form.appendChild(input);
+        (document.body || document.documentElement).appendChild(form);
+        form.submit();
+        return;
+      }
+
+      if (!tabId) { tabId = newId(); }
+      try { sessionStorage.setItem(TAB_KEY, tabId); } catch (e) {}
+      reg[tabId] = Date.now();
+      writeRegistry(reg);
+
+      function touch() {
+        var current = readRegistry();
+        if (current === null) { return; }
+        current[tabId] = Date.now();
+        writeRegistry(current);
+      }
+
+      setInterval(touch, HEARTBEAT_MS);
+
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) { touch(); }
+      });
+
+      window.addEventListener('pagehide', function () {
+        var current = readRegistry();
+        if (current === null) { return; }
+        delete current[tabId];
+        writeRegistry(current);
+      });
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">

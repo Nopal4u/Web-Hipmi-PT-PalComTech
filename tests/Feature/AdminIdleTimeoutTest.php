@@ -69,6 +69,22 @@ test('middleware idle tidak mengganggu route publik', function () {
     $this->assertAuthenticatedAs($user);
 });
 
+test('layout admin dan login memuat penjaga tab admin', function () {
+    $user = idleAdminUser('admin-tab-guard');
+
+    $this->actingAs($user)
+        ->withSession(['admin_last_activity' => time()])
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertSee('hipmi_admin_tabs', false);
+
+    auth()->logout();
+
+    $this->get(route('admin.login'))
+        ->assertOk()
+        ->assertSee('hipmi_admin_tab', false);
+});
+
 test('batas idle bisa dinonaktifkan lewat konfigurasi', function () {
     config(['hipmi.admin_idle_timeout' => 0]);
     $user = idleAdminUser('admin-idle-disabled');

@@ -7,6 +7,17 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ $title ?? 'Masuk Panel Admin — HIPMI PT PalComTech' }}</title>
 
+  {{-- Tandai tab ini agar sesi login yang baru dibuat dikenali sebagai tab yang sah. --}}
+  <script>
+    try {
+      if (!sessionStorage.getItem('hipmi_admin_tab')) {
+        sessionStorage.setItem('hipmi_admin_tab', (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+      }
+    } catch (e) {}
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">

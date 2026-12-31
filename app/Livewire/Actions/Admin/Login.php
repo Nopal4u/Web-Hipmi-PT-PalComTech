@@ -82,12 +82,13 @@ class Login extends Component
         AuditLog::record('LOGIN', 'AUTH', 'masuk ke panel admin', $user);
 
         if ($user->must_change_password) {
-            $this->redirectRoute('admin.password', navigate: true);
+            // Muat penuh agar penjaga tab di layout admin ikut berjalan.
+            $this->redirectRoute('admin.password');
 
             return;
         }
 
-        $this->redirectIntended(route('admin.overview'), navigate: true);
+        $this->redirectIntended(route('admin.overview'));
     }
 
     public function render()
