@@ -7,6 +7,12 @@
   <h3>Masuk ke panel admin</h3>
   <p>Masuk dengan username dan kata sandi pengurus Anda.</p>
 
+  @if (session('status'))
+    <div role="status" style="margin:0 0 14px;padding:10px 12px;border:1px solid #FDE68A;background:#FFFBEB;color:#92400E;border-radius:10px;font-size:13px;font-weight:600">
+      {{ session('status') }}
+    </div>
+  @endif
+
   <form wire:submit="login" style="display:grid;gap:14px">
     <label class="adm-lb" for="aun">Username / Email pengurus</label>
     <span class="ag-in">
@@ -26,10 +32,6 @@
     @error('password')
       <div id="aerr" role="alert" style="margin:0">{{ $message }}</div>
     @enderror
-
-    <label class="adm-chk" style="font-size:13px;font-weight:500">
-      <input type="checkbox" wire:model="remember"> Ingat saya di perangkat ini
-    </label>
 
     <button class="btn p" type="submit" wire:loading.attr="disabled" wire:target="login">
       <span wire:loading.remove wire:target="login">Masuk</span>

@@ -16,7 +16,6 @@ class Login extends Component
 {
     public string $username = '';
     public string $password = '';
-    public bool $remember = false;
 
     public function mount(): void
     {
@@ -51,8 +50,7 @@ class Login extends Component
             ->first();
 
         if (! $user || ! Auth::attempt(
-            ['username' => $user->username, 'password' => $this->password],
-            $this->remember
+            ['username' => $user->username, 'password' => $this->password]
         )) {
             RateLimiter::hit($key, 60);
 
@@ -77,6 +75,7 @@ class Login extends Component
 
         RateLimiter::clear($key);
         request()->session()->regenerate();
+        request()->session()->put('admin_last_activity', time());
 
         $user->forceFill(['last_login_at' => now()])->save();
 

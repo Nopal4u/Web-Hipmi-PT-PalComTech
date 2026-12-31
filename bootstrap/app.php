@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', [
             \App\Http\Middleware\CheckActiveUser::class,
             \App\Http\Middleware\EnsurePasswordIsChanged::class,
+            \App\Http\Middleware\AdminIdleTimeout::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
