@@ -80,6 +80,6 @@
     </tbody>
   </table>
 
-  {{ $registrations->links() }}
+  {{ $registrations->links('pagination::hipmi') }}
 </div>
 </div>

@@ -162,5 +162,5 @@
   </div>
 </div>
 
-{{ $tickets->links() }}
+{{ $tickets->links('pagination::hipmi') }}
 </div>

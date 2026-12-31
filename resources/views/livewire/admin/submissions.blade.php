@@ -179,6 +179,6 @@
     </tbody>
   </table>
 
-  {{ $submissions->links() }}
+  {{ $submissions->links('pagination::hipmi') }}
 </div>
 </div>

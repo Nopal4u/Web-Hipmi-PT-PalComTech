@@ -75,7 +75,7 @@
       </tbody>
     </table>
 
-    {{ $businesses->links() }}
+    {{ $businesses->links('pagination::hipmi') }}
   </div>
   <div class="adm-tf">
     <span>Total usaha mahasiswa</span>

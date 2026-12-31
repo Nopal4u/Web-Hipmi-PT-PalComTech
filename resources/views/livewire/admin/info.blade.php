@@ -61,7 +61,7 @@
       <p class="empty">Belum ada informasi. Klik "+ Tambah Data Baru" untuk mulai.</p>
     @endforelse
 
-    {{ $items->links() }}
+    {{ $items->links('pagination::hipmi') }}
   </div>
 </div>
 
