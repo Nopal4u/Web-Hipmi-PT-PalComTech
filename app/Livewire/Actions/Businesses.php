@@ -17,6 +17,9 @@ class Businesses extends Component
 {
     use WithFileUploads;
 
+    public string $search = '';
+    public string $categoryFilter = 'all';
+
     public bool $submitted = false;
 
     public string $founder = '';
@@ -31,6 +34,19 @@ class Businesses extends Component
 
     /** @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile> */
     public array $photos = [];
+
+    public function updatedCategoryFilter($value): void
+    {
+        if ($value !== 'all' && ! array_key_exists((string) $value, Business::CATEGORIES)) {
+            $this->categoryFilter = 'all';
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->search = '';
+        $this->categoryFilter = 'all';
+    }
 
     /** Validasi per langkah wizard (dipanggil dari Alpine sebelum pindah step). */
     public function validateStep(int $step): bool
@@ -172,7 +188,45 @@ class Businesses extends Component
 
     public function render()
     {
+        $search = mb_substr(trim($this->search), 0, 100);
+        $categoryFilter = $this->categoryFilter;
+
+        if ($categoryFilter !== 'all' && ! array_key_exists($categoryFilter, Business::CATEGORIES)) {
+            $this->categoryFilter = 'all';
+            $categoryFilter = 'all';
+        }
+
+        $matchingCategories = [];
+
+        if ($search !== '') {
+            $needle = mb_strtolower($search);
+
+            foreach (Business::CATEGORIES as $key => $meta) {
+                $haystack = mb_strtolower($key.' '.$meta['label'].' '.($meta['desc'] ?? ''));
+
+                if (str_contains($haystack, $needle)) {
+                    $matchingCategories[] = $key;
+                }
+            }
+        }
+
         $businesses = Business::with('photos')->active()->ordered()
+            ->when($categoryFilter !== 'all', fn ($query) => $query->where('category', $categoryFilter))
+            ->when($search !== '', function ($query) use ($search, $matchingCategories) {
+                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search));
+                $like = '%'.$escaped.'%';
+
+                $query->where(function ($sub) use ($like, $matchingCategories) {
+                    $sub->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("LOWER(founder) LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("LOWER(COALESCE(description, '')) LIKE ? ESCAPE '!'", [$like])
+                        ->orWhereRaw("LOWER(category) LIKE ? ESCAPE '!'", [$like]);
+
+                    if ($matchingCategories !== []) {
+                        $sub->orWhereIn('category', $matchingCategories);
+                    }
+                });
+            })
             ->limit((int) config('hipmi.public_list_limit', 200))->get();
 
         $payload = $businesses->map(fn (Business $business) => [
@@ -193,9 +247,10 @@ class Businesses extends Component
         ])->values();
 
         return view('livewire.businesses', [
-            'businesses' => $businesses,
-            'payload'    => $payload,
-            'categories' => Business::CATEGORIES,
+            'businesses'      => $businesses,
+            'payload'         => $payload,
+            'categories'      => Business::CATEGORIES,
+            'hasActiveFilter' => $search !== '' || $categoryFilter !== 'all',
         ]);
     }
 }

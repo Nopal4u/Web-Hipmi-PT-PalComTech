@@ -28,14 +28,28 @@ class Join extends Component
 
         $key = 'join-form:'.request()->ip();
 
+        $this->name = trim($this->name);
+        $this->study_program = trim($this->study_program);
+        $this->whatsapp = trim($this->whatsapp);
+        $this->motivation = trim($this->motivation);
+
         $data = $this->validate([
             'name'          => ['required', 'string', 'max:120'],
             'study_program' => ['nullable', 'string', 'max:120'],
             'whatsapp'      => ['required', 'string', 'regex:/^\+?[\d\s\-().]{8,20}$/'],
             'motivation'    => ['nullable', 'string', 'max:800'],
-        ], [], [
-            'name'     => 'nama lengkap',
-            'whatsapp' => 'nomor WhatsApp',
+        ], [
+            'name.required'          => 'Nama lengkap wajib diisi.',
+            'name.max'               => 'Nama lengkap maksimal 120 karakter.',
+            'study_program.max'      => 'Program studi & angkatan maksimal 120 karakter.',
+            'whatsapp.required'      => 'Nomor WhatsApp wajib diisi.',
+            'whatsapp.regex'         => 'Format nomor WhatsApp tidak valid.',
+            'motivation.max'         => 'Motivasi maksimal 800 karakter.',
+        ], [
+            'name'          => 'nama lengkap',
+            'study_program' => 'program studi & angkatan',
+            'whatsapp'      => 'nomor WhatsApp',
+            'motivation'    => 'motivasi',
         ]);
 
         $digits = preg_replace('/\D/', '', $data['whatsapp']);

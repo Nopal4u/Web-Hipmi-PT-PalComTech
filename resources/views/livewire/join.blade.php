@@ -19,7 +19,9 @@
         <p style="color:#475569">Terbuka untuk seluruh mahasiswa aktif, lintas jurusan dan angkatan. Tidak perlu sudah punya usaha — cukup niat belajar.</p>
 
         @if ($submitted)
-          <div class="card" style="margin-top:20px;text-align:center">
+          <div class="card" role="status" aria-live="polite" tabindex="-1"
+               x-data x-init="$el.focus({ preventScroll: true })"
+               style="margin-top:20px;text-align:center">
             <h3>Pendaftaran terkirim</h3>
             <p style="color:#475569;margin:8px 0 18px">
               Terima kasih, {{ $name }}. Datamu sudah masuk ke tim rekrutmen HIPMI PT.
@@ -33,18 +35,39 @@
             </div>
           </div>
         @else
-          <form class="fm" wire:submit="submitRegistration">
-            <input wire:model.live="name" placeholder="Nama lengkap" autocomplete="name" maxlength="120">
-            @error('name') <small style="color:#B91C1C">{{ $message }}</small> @enderror
+          <form class="fm fm-join" wire:submit="submitRegistration" novalidate>
+            <div class="fm-field">
+              <label for="join-name">Nama lengkap <span class="fm-req" aria-hidden="true">*</span></label>
+              <input id="join-name" name="name" wire:model="name" placeholder="Nama lengkap" autocomplete="name" maxlength="120" required
+                     @error('name') aria-invalid="true" aria-describedby="join-name-err" @enderror>
+              @error('name') <small id="join-name-err" class="fm-err" role="alert">{{ $message }}</small> @enderror
+            </div>
 
-            <input wire:model.live="study_program" placeholder="Program studi &amp; angkatan" maxlength="120">
-            @error('study_program') <small style="color:#B91C1C">{{ $message }}</small> @enderror
+            <div class="fm-field">
+              <label for="join-study_program">Program studi &amp; angkatan <span class="fm-opt">(opsional)</span></label>
+              <input id="join-study_program" name="study_program" wire:model="study_program" placeholder="mis. Sistem Informasi 2024" maxlength="120"
+                     @error('study_program') aria-invalid="true" aria-describedby="join-study_program-err" @enderror>
+              @error('study_program') <small id="join-study_program-err" class="fm-err" role="alert">{{ $message }}</small> @enderror
+            </div>
 
-            <input wire:model.live="whatsapp" type="tel" inputmode="tel" placeholder="Nomor WhatsApp (mis. 0812xxxxxxx)" maxlength="20">
-            @error('whatsapp') <small style="color:#B91C1C">{{ $message }}</small> @enderror
+            <div class="fm-field">
+              <label for="join-whatsapp">Nomor WhatsApp <span class="fm-req" aria-hidden="true">*</span></label>
+              <input id="join-whatsapp" name="whatsapp" wire:model="whatsapp" type="tel" inputmode="tel" autocomplete="tel"
+                     placeholder="0812xxxxxxx" maxlength="20" required
+                     @error('whatsapp') aria-invalid="true" aria-describedby="join-whatsapp-err" @enderror>
+              <small class="fm-hint">Dipakai tim rekrutmen untuk konfirmasi pendaftaran.</small>
+              @error('whatsapp') <small id="join-whatsapp-err" class="fm-err" role="alert">{{ $message }}</small> @enderror
+            </div>
 
-            <textarea wire:model.live="motivation" rows="2" placeholder="Kenapa ingin bergabung?" maxlength="800"></textarea>
-            @error('motivation') <small style="color:#B91C1C">{{ $message }}</small> @enderror
+            <div class="fm-field">
+              <label for="join-motivation">Kenapa ingin bergabung? <span class="fm-opt">(opsional)</span></label>
+              <textarea id="join-motivation" name="motivation" wire:model="motivation" rows="3"
+                        placeholder="Ceritakan motivasi atau minat kamu" maxlength="800"
+                        @error('motivation') aria-invalid="true" aria-describedby="join-motivation-err" @enderror></textarea>
+              @error('motivation') <small id="join-motivation-err" class="fm-err" role="alert">{{ $message }}</small> @enderror
+            </div>
+
+            <p class="fm-note">Data kamu hanya digunakan untuk proses rekrutmen anggota HIPMI PT PalComTech.</p>
 
             <button class="btn p" style="justify-self:start" type="submit" wire:loading.attr="disabled" wire:target="submitRegistration">
               <span wire:loading.remove wire:target="submitRegistration">Kirim pendaftaran</span>

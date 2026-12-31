@@ -12,52 +12,95 @@
       title="Usaha yang dirintis anggota"
       description="Dukung usaha mahasiswa: pesan langsung lewat WhatsApp atau kunjungi Instagram mereka." />
 
-    <div class="grid" id="ul">
-      @forelse ($businesses as $business)
-        @php
-          $color = $business->color ?: (Business::CATEGORIES[$business->category]['color'] ?? '#2563EB');
-          $logo = Media::url($business->logo);
-        @endphp
-        <article class="card" style="--c:{{ $color }}">
-          <x-slider
-            :photos="$business->photos->map(fn ($photo) => Media::url($photo->path))->all()"
-            ratio="1/1"
-            dots
-            :color="$color"
-            :name="$business->name"
-            :alt="$business->name"
-            :badge="true"
-            lightbox-type="business"
-            :lightbox-id="$business->id" />
+    <div class="biz-toolbar">
+      <div class="biz-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.2-3.2" />
+        </svg>
+        <input id="biz-search" x-ref="bizSearch" type="search"
+               wire:model.live.debounce.300ms="search"
+               placeholder="Cari nama usaha, founder, atau kategori..."
+               aria-label="Cari usaha UMKM" maxlength="100" autocomplete="off">
+        @if ($search !== '')
+          <button class="biz-clear" type="button" wire:click="$set('search','')"
+                  x-on:click="$nextTick(() => $refs.bizSearch?.focus())"
+                  aria-label="Hapus pencarian">&times;</button>
+        @endif
+      </div>
 
-          {{-- Info bisnis bisa diklik untuk membuka detail (lightbox). Tautan kontak di .ua di luar area ini. --}}
-          <div data-lightbox="business" data-id="{{ $business->id }}" data-index="0" style="cursor:zoom-in">
-            <div class="uh" style="margin-top:14px">
-              <x-avatar :name="$business->name" :color="$color" :size="52" :photo="$logo" />
-              <div>
-                <h3>{{ $business->name }}</h3>
-                <small>{{ $business->founder }}</small>
+      <div class="pk-tabs" role="group" aria-label="Filter kategori usaha">
+        <button class="pk-tab {{ $categoryFilter === 'all' ? 'on' : '' }}" type="button"
+                aria-pressed="{{ $categoryFilter === 'all' ? 'true' : 'false' }}"
+                wire:click="$set('categoryFilter','all')">Semua</button>
+        @foreach ($categories as $key => $meta)
+          <button class="pk-tab {{ $categoryFilter === $key ? 'on' : '' }}" type="button"
+                  aria-pressed="{{ $categoryFilter === $key ? 'true' : 'false' }}"
+                  wire:click="$set('categoryFilter', '{{ $key }}')">{{ $meta['icon'] }} {{ $meta['label'] }}</button>
+        @endforeach
+      </div>
+    </div>
+
+    @if ($hasActiveFilter)
+      <div class="biz-results">
+        <span role="status" aria-live="polite">Menampilkan {{ $businesses->count() }} usaha.</span>
+        <button class="linklike" type="button" wire:click="clearFilters">Reset pencarian &amp; filter</button>
+      </div>
+    @endif
+
+    @if ($businesses->isEmpty())
+      <div class="biz-empty">
+        <p>{{ $hasActiveFilter ? 'Belum ada usaha yang cocok dengan pencarian atau filter ini.' : 'Belum ada usaha yang ditampilkan.' }}</p>
+        @if ($hasActiveFilter)
+          <button class="btn o" type="button" wire:click="clearFilters">Reset pencarian &amp; filter</button>
+        @endif
+      </div>
+    @else
+      <div class="grid" id="ul">
+        @foreach ($businesses as $business)
+          @php
+            $color = $business->color ?: (Business::CATEGORIES[$business->category]['color'] ?? '#2563EB');
+            $logo = Media::url($business->logo);
+          @endphp
+          <article class="card" wire:key="biz-{{ $business->id }}" style="--c:{{ $color }}">
+            <x-slider
+              :photos="$business->photos->map(fn ($photo) => Media::url($photo->path))->all()"
+              ratio="1/1"
+              dots
+              :color="$color"
+              :name="$business->name"
+              :alt="$business->name"
+              :badge="true"
+              lightbox-type="business"
+              :lightbox-id="$business->id" />
+
+            {{-- Info bisnis bisa diklik untuk membuka detail (lightbox). Tautan kontak di .ua di luar area ini. --}}
+            <div data-lightbox="business" data-id="{{ $business->id }}" data-index="0" style="cursor:zoom-in">
+              <div class="uh" style="margin-top:14px">
+                <x-avatar :name="$business->name" :color="$color" :size="52" :photo="$logo" />
+                <div>
+                  <h3>{{ $business->name }}</h3>
+                  <small>{{ $business->founder }}</small>
+                </div>
               </div>
+
+              <span class="tag mono">{{ $business->category }}</span>
+              <p style="margin-top:10px;font-size:14px;color:#475569">{{ $business->description }}</p>
             </div>
 
-            <span class="tag mono">{{ $business->category }}</span>
-            <p style="margin-top:10px;font-size:14px;color:#475569">{{ $business->description }}</p>
-          </div>
-
-          <div class="ua">
-            @if ($business->waLink())
-              <a class="btn wa" target="_blank" rel="noopener noreferrer" href="{{ $business->waLink() }}">WhatsApp</a>
-            @endif
-            @if ($business->instagram)
-              <a class="btn ig" target="_blank" rel="noopener noreferrer"
-                 href="https://instagram.com/{{ ltrim($business->instagram, '@') }}">Instagram</a>
-            @endif
-          </div>
-        </article>
-      @empty
-        <p class="empty">Belum ada usaha yang ditampilkan.</p>
-      @endforelse
-    </div>
+            <div class="ua">
+              @if ($business->waLink())
+                <a class="btn wa" target="_blank" rel="noopener noreferrer" href="{{ $business->waLink() }}">WhatsApp</a>
+              @endif
+              @if ($business->instagram)
+                <a class="btn ig" target="_blank" rel="noopener noreferrer"
+                   href="https://instagram.com/{{ ltrim($business->instagram, '@') }}">Instagram</a>
+              @endif
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @endif
 
     <div class="ub">
       <div>
